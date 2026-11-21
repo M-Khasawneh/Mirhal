@@ -193,90 +193,88 @@ namespace Mirhal.Controllers
         }
 
         [HttpPost]
-        [ValidateAntiForgeryToken]
-        [EnableRateLimiting("ResendEmailPolicy")]
-        public async Task<IActionResult> ResendConfirmationEmail(
+[ValidateAntiForgeryToken]
+[EnableRateLimiting("ResendEmailPolicy")]
+public async Task<IActionResult> ResendConfirmationEmail(
     ResendConfirmationEmailViewModel resendConfirmation)
+{
+    if (!ModelState.IsValid)
+    {
+        TempData["InfoMessage"] =
+            "Please enter a valid email address.";
+
+        return RedirectToAction("Login", "Account");
+    }
+
+    TempData["ResendCooldownExpiresAt"] =
+        DateTimeOffset.UtcNow.AddSeconds(30).ToUnixTimeMilliseconds();
+
+    TempData["InfoMessage"] =
+        "If your account requires confirmation, a verification email will be sent.";
+
+    var user = await _userManager.FindByEmailAsync(
+        resendConfirmation.Email);
+
+    if (user == null)
+    {
+        return RedirectToAction("Login", "Account");
+    }
+
+    var confirmEmail =
+        await _userManager.IsEmailConfirmedAsync(user);
+
+    if (confirmEmail)
+    {
+        return RedirectToAction("Login", "Account");
+    }
+
+    if (!_emailCooldownService.TryStartCooldown(user.Id))
+    {
+        return RedirectToAction("Login", "Account");
+    }
+
+    try
+    {
+        var token =
+            await _userManager.GenerateEmailConfirmationTokenAsync(user);
+
+        var callbackUrl = Url.Action(
+            "ConfirmEmail",
+            "Account",
+            new
+            {
+                userId = user.Id,
+                token = token
+            },
+            Request.Scheme
+        );
+
+        if (callbackUrl == null)
         {
-            if (!ModelState.IsValid)
-            {
-                TempData["InfoMessage"] =
-                    "Please enter a valid email address.";
-
-                return RedirectToAction("Login", "Account");
-            }
-
-            TempData["ResendCooldownExpiresAt"] =
-    DateTimeOffset.UtcNow.AddSeconds(30)
-        .ToUnixTimeMilliseconds()
-        .ToString();
-
-            TempData["InfoMessage"] =
-                "If your account requires confirmation, a verification email will be sent.";
-
-            var user = await _userManager.FindByEmailAsync(
-                resendConfirmation.Email);
-
-            if (user == null)
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
-            var confirmEmail =
-                await _userManager.IsEmailConfirmedAsync(user);
-
-            if (confirmEmail)
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
-            if (!_emailCooldownService.TryStartCooldown(user.Id))
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
-            try
-            {
-                var token =
-                    await _userManager.GenerateEmailConfirmationTokenAsync(user);
-
-                var callbackUrl = Url.Action(
-                    "ConfirmEmail",
-                    "Account",
-                    new
-                    {
-                        userId = user.Id,
-                        token = token
-                    },
-                    Request.Scheme
-                );
-
-                if (callbackUrl == null)
-                {
-                    _logger.LogError(
-                        "Could not generate confirmation link.");
-                }
-                else
-                {
-                    var htmlMessage =
-                        EmailTemplates.ConfirmationEmail(callbackUrl);
-
-                    await _emailSender.SendEmailAsync(
-                        user.Email!,
-                        "Confirm Your Mirhal Account",
-                        htmlMessage
-                    );
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(
-                    ex,
-                    "Failed to resend confirmation email."
-                );
-            }
-
-            return RedirectToAction("Login", "Account");
+            _logger.LogError(
+                "Could not generate confirmation link.");
         }
+        else
+        {
+            var htmlMessage =
+                EmailTemplates.ConfirmationEmail(callbackUrl);
+
+            await _emailSender.SendEmailAsync(
+                user.Email!,
+                "Confirm Your Mirhal Account",
+                htmlMessage
+            );
+        }
+    }
+    catch (Exception ex)
+    {
+        _logger.LogError(
+            ex,
+            "Failed to resend confirmation email."
+        );
+    }
+
+    return RedirectToAction("Login", "Account");
+}
     }
 }
