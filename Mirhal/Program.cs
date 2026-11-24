@@ -45,7 +45,7 @@ builder.Services.AddRateLimiter(options =>
             {
                 PermitLimit = 5,
                 Window = TimeSpan.FromMinutes(1),
-                QueueLimit=0,
+                QueueLimit = 0,
                 AutoReplenishment = true,
             });
     });
@@ -53,7 +53,7 @@ builder.Services.AddRateLimiter(options =>
 
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<EmailCooldownService>();
-
+builder.Services.AddScoped<FileUploadService>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

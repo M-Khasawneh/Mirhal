@@ -475,7 +475,6 @@ namespace Mirhal.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CompanyId"));
 
                     b.Property<string>("Address")
-                        .IsRequired()
                         .HasMaxLength(250)
                         .HasColumnType("nvarchar(250)");
 
@@ -498,7 +497,7 @@ namespace Mirhal.Data.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)");
 
-                    b.Property<decimal>("DepositPercentage")
+                    b.Property<decimal?>("DepositPercentage")
                         .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 

@@ -64,8 +64,8 @@ namespace Mirhal.Data
                     .IsRequired();
 
                 entity.Property(c => c.Address)
-                    .HasMaxLength(250)
-                    .IsRequired();
+                    .HasMaxLength(250);
+                   
 
                 entity.Property(c => c.City)
                     .HasMaxLength(50)

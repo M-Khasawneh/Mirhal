@@ -9,9 +9,9 @@ namespace Mirhal.Models.Entities
         public string CompanyName { get; set; } = null!;
         public string? CompanyDescription { get; set; }
         public string CompanyPhone { get; set; } = null!;
-        public string Address { get; set; } = null!;
+        public string? Address { get; set; } 
         public string City { get; set; }= null!;
-        public decimal DepositPercentage { get; set; }
+        public decimal? DepositPercentage { get; set; }
         public string? LogoPath { get; set; }
         public bool IsSuspended { get; set; } = false;
 
