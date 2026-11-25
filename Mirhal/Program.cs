@@ -54,7 +54,11 @@ builder.Services.AddRateLimiter(options =>
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<EmailCooldownService>();
 builder.Services.AddScoped<FileUploadService>();
+
+
 var app = builder.Build();
+
+
 
 using (var scope = app.Services.CreateScope())
 {
@@ -62,6 +66,24 @@ using (var scope = app.Services.CreateScope())
         .GetRequiredService<RoleManager<IdentityRole>>();
 
     await RoleSeeder.SeedRolesAsync(roleManager);
+    if (app.Configuration.GetValue<bool>("Admin:Enabled"))
+    {
+        var userManager = scope.ServiceProvider
+    .GetRequiredService<UserManager<ApplicationUser>>();
+
+        var context = scope.ServiceProvider
+            .GetRequiredService<ApplicationDbContext>();
+
+        try
+        {
+            await AdminSeeder.SeedAdminAsync(userManager, app.Configuration, context);
+        }
+        catch (Exception ex)
+        {
+            app.Logger.LogError(ex, "Failed to seed admin account.");
+            throw;
+        }
+    }
 }
 
 
