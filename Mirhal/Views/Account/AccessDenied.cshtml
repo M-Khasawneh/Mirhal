@@ -1,0 +1,130 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="access-denied-container">
+    <div class="access-denied-card">
+
+        <div class="lock-icon">
+            <svg width="44" height="44" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                <path d="M12 15v3" />
+            </svg>
+        </div>
+
+        <div class="error-code">403</div>
+
+        <h1>Access Denied</h1>
+
+        <p class="error-description">
+            You don't have the required permissions to access
+            this page. This area is restricted to authorized
+            users only.
+        </p>
+
+        <div class="security-notice">
+            If you believe this is an error, please contact
+            the system administrator.
+        </div>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="home-button">
+            Back to Home
+        </a>
+
+        <div class="security-footer">
+            Mirhal — Secure Access
+        </div>
+
+    </div>
+</div>
+
+<style>
+    .access-denied-container {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 15px;
+    }
+
+    .access-denied-card {
+        width: 100%;
+        max-width: 540px;
+        background: #ffffff;
+        padding: 45px 30px;
+        border: 1px solid #e2e8f0;
+        border-radius: 24px;
+        text-align: center;
+        box-shadow: 0 15px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .lock-icon {
+        width: 90px;
+        height: 90px;
+        margin: 0 auto 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fee2e2;
+        color: #dc2626;
+        border-radius: 50%;
+    }
+
+    .error-code {
+        font-size: 72px;
+        font-weight: 800;
+        color: #dc2626;
+        line-height: 1.2;
+    }
+
+    .access-denied-card h1 {
+        font-size: 30px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 10px 0 18px;
+    }
+
+    .error-description {
+        color: #64748b;
+        font-size: 16px;
+        line-height: 1.8;
+        margin-bottom: 24px;
+    }
+
+    .security-notice {
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        color: #9f1239;
+        border-radius: 12px;
+        padding: 15px;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .home-button {
+        display: inline-block;
+        padding: 13px 30px;
+        background: #0f172a;
+        color: #ffffff;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .home-button:hover {
+        background: #334155;
+        color: #ffffff;
+        transform: translateY(-2px);
+    }
+
+    .security-footer {
+        margin-top: 28px;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+</style>
