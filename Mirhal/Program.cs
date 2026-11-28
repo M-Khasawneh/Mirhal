@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Mirhal.Data;
+using Mirhal.Filters;
 using Mirhal.Models.Entities;
 using Mirhal.Seeders;
 using Mirhal.Services;
@@ -31,7 +32,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options => options.Filters.Add<AdminRedirectFilter>());
 
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 

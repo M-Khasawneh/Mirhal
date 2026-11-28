@@ -403,8 +403,21 @@ namespace Mirhal.Controllers
         }
 
         [HttpGet]
-        public IActionResult Login()
+        public IActionResult Login(string? returnUrl)
         {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                if (User.IsInRole("SystemOwner"))
+                {
+                    return RedirectToAction("Index", "Admin");
+                }
+                return RedirectToAction("Index", "Home");
+
+            }
+            var model = new LoginViewModel()
+            {
+                ReturnUrl = returnUrl,
+            };
             return View();
         }
 
@@ -441,7 +454,15 @@ namespace Mirhal.Controllers
                 ModelState.AddModelError("", "Email or Password invalid");
                 return View(login);
             }
-
+            if (!string.IsNullOrWhiteSpace(login.ReturnUrl) &&
+                    Url.IsLocalUrl(login.ReturnUrl))
+            {
+                return LocalRedirect(login.ReturnUrl);
+            }
+            if (await _userManager.IsInRoleAsync(user, "SystemOwner"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
             return RedirectToAction("Index", "Home");
         }
 
@@ -450,7 +471,7 @@ namespace Mirhal.Controllers
         public async Task<IActionResult> Logout()
         {
             await _signInManager.SignOutAsync();
-            return RedirectToAction("Index", "Home");
+            return RedirectToAction("Login", "Account");
 
         }
 

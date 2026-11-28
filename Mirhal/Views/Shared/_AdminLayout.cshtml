@@ -1,0 +1,328 @@
+
+@{
+    var pageTitle = ViewData["Title"] as string ?? "Dashboard";
+
+    var isOverview = string.Equals(
+        ViewContext.RouteData.Values["controller"] as string,
+        "Admin",
+        StringComparison.OrdinalIgnoreCase)
+        && string.Equals(
+        ViewContext.RouteData.Values["action"] as string,
+        "Index",
+        StringComparison.OrdinalIgnoreCase);
+
+    var accountName = User.Identity?.Name;
+}
+
+<!DOCTYPE html>
+
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172b45" />
+
+    <title>@pageTitle | Mirhal</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin-layout.css"
+          asp-append-version="true" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+    <noscript>
+        <style>
+            .mh-admin-sidebar-toggle,
+            .mh-admin-sidebar-dismiss {
+                display: none !important;
+            }
+
+            @@media (max-width: 991.98px) {
+                #mh-admin-sidebar {
+                    position: static;
+                    visibility: visible;
+                    transform: none;
+                    width: auto;
+                }
+            }
+        </style>
+    </noscript>
+
+</head>
+
+<body class="mh-admin">
+
+    <a class="mh-admin-skip visually-hidden-focusable"
+       href="#mh-admin-main">
+        Skip to content
+    </a>
+
+    <div class="mh-admin-shell">
+
+        <!-- Sidebar -->
+
+        <aside class="mh-admin-sidebar offcanvas-lg offcanvas-start"
+               id="mh-admin-sidebar"
+               tabindex="-1"
+               aria-labelledby="mh-admin-brand">
+
+            <div class="mh-admin-sidebar-inner">
+
+                <!-- Brand -->
+
+                <div class="mh-admin-sidebar-header">
+
+                    <a class="mh-admin-brand"
+                       asp-area=""
+                       asp-controller="Admin"
+                       asp-action="Index">
+
+                        <span class="mh-admin-brand-mark">
+
+                            <svg class="mh-admin-icon"
+                                 viewBox="0 0 24 24"
+                                 aria-hidden="true">
+
+                                <path d="M3 19 8.5 5l3.5 8 3.5-8L21 19M8.5 19h7" />
+
+                            </svg>
+
+                        </span>
+
+                        <span class="mh-admin-brand-text">
+                            <strong id="mh-admin-brand">Mirhal</strong>
+                            <span>Admin Panel</span>
+                        </span>
+
+                    </a>
+
+                    <button class="mh-admin-sidebar-dismiss mh-admin-icon-button d-lg-none"
+                            type="button"
+                            data-bs-dismiss="offcanvas"
+                            data-bs-target="#mh-admin-sidebar"
+                            aria-label="Close sidebar">
+
+                        <svg class="mh-admin-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="m6 6 12 12M6 18 18 6" />
+
+                        </svg>
+
+                    </button>
+
+                </div>
+
+                <!-- Navigation -->
+
+                <nav class="mh-admin-nav"
+                     aria-label="Admin navigation">
+
+                    <p class="mh-admin-nav-label">
+                        WORKSPACE
+                    </p>
+
+                    <a class="mh-admin-nav-item"
+                       aria-current="@(isOverview ? "page" : null)"
+                       asp-area=""
+                       asp-controller="Admin"
+                       asp-action="Index">
+
+                        <svg class="mh-admin-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <rect x="3" y="3" width="7" height="7" rx="1" />
+                            <rect x="14" y="3" width="7" height="7" rx="1" />
+                            <rect x="3" y="14" width="7" height="7" rx="1" />
+                            <rect x="14" y="14" width="7" height="7" rx="1" />
+
+                        </svg>
+
+                        <span>Overview</span>
+
+                    </a>
+
+                </nav>
+
+            </div>
+
+        </aside>
+
+        <!-- Main Workspace -->
+
+        <div class="mh-admin-workspace">
+
+            <!-- Topbar -->
+
+            <header class="mh-admin-topbar">
+
+                <div class="mh-admin-topbar-inner">
+
+                    <!-- Mobile Sidebar Toggle -->
+
+                    <button class="mh-admin-sidebar-toggle mh-admin-icon-button d-lg-none"
+                            type="button"
+                            data-bs-toggle="offcanvas"
+                            data-bs-target="#mh-admin-sidebar"
+                            aria-controls="mh-admin-sidebar"
+                            aria-label="Open sidebar">
+
+                        <svg class="mh-admin-icon"
+                             viewBox="0 0 24 24"
+                             aria-hidden="true">
+
+                            <path d="M4 5h16M4 12h16M4 19h16" />
+
+                        </svg>
+
+                    </button>
+
+                    <!-- Breadcrumb -->
+
+                    <nav class="mh-admin-breadcrumb"
+                         aria-label="Breadcrumb">
+
+                        <ol>
+
+                            <li>
+                                @if (isOverview)
+                                {
+                                    <span>Administration</span>
+                                }
+                                else
+                                {
+                                    <a asp-area=""
+                                       asp-controller="Admin"
+                                       asp-action="Index">
+
+                                        Administration
+
+                                    </a>
+                                }
+                            </li>
+
+                            <li class="mh-admin-breadcrumb-current"
+                                aria-current="page">
+
+                                @pageTitle
+
+                            </li>
+
+                        </ol>
+
+                    </nav>
+
+                    <!-- Admin Account -->
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <details class="mh-admin-account"
+                                 data-admin-account>
+
+                            <summary class="mh-admin-account-toggle">
+
+                                <span class="mh-admin-avatar">
+
+                                    <svg class="mh-admin-icon"
+                                         viewBox="0 0 24 24"
+                                         aria-hidden="true">
+
+                                        <circle cx="12" cy="8" r="3.25" />
+
+                                        <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20" />
+
+                                    </svg>
+
+                                </span>
+
+                                <span class="mh-admin-account-label">
+                                    Admin Account
+                                </span>
+
+                                <svg class="mh-admin-icon mh-admin-account-chevron"
+                                     viewBox="0 0 24 24"
+                                     aria-hidden="true">
+
+                                    <path d="m6 9 6 6 6-6" />
+
+                                </svg>
+
+                            </summary>
+
+                            <div class="mh-admin-account-panel">
+
+                                @if (!string.IsNullOrWhiteSpace(accountName))
+                                {
+                                    <div class="mh-admin-account-identity">
+                                        <bdi>@accountName</bdi>
+                                    </div>
+                                }
+
+                                <!-- Sign Out -->
+
+                                <form asp-area=""
+                                      asp-controller="Account"
+                                      asp-action="Logout"
+                                      asp-antiforgery="true"
+                                      method="post">
+
+                                    <button class="mh-admin-signout"
+                                            type="submit">
+
+                                        <svg class="mh-admin-icon"
+                                             viewBox="0 0 24 24"
+                                             aria-hidden="true">
+
+                                            <path d="M12 4H7v16h5M10 12h11m-4-4 4 4-4 4" />
+
+                                        </svg>
+
+                                        Sign out
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </details>
+                    }
+
+                </div>
+
+            </header>
+
+            <!-- Page Content -->
+
+            <main class="mh-admin-main"
+                  id="mh-admin-main"
+                  tabindex="-1">
+
+                @RenderBody()
+
+            </main>
+
+        </div>
+
+    </div>
+
+    <!-- Scripts -->
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/admin-layout.js"
+            asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>
