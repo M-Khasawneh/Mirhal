@@ -20,6 +20,7 @@ namespace Mirhal.Controllers
             _context = context;
             _userManager = userManager;
         }
+        [HttpGet]
         public async Task<IActionResult> Index()
         {
             var totalCustomers = await _userManager.GetUsersInRoleAsync("Customer");
@@ -41,6 +42,24 @@ namespace Mirhal.Controllers
             };
             return View(model);
 
+        }
+        [HttpGet]
+        public async Task<IActionResult> CompanyApplications()
+        {
+            var companies = await _context.Companies
+                .Where(s => s.Status == CompanyApprovalStatus.Pending)
+                .OrderBy(s => s.CompanyId)
+                .Select(s => new CompanyApplicationViewModel
+                {
+                    CompanyId = s.CompanyId,
+                    CompanyName = s.CompanyName,
+                    OwnerName = s.User.FullName,
+                    City = s.City,
+                    CompanyPhone = s.CompanyPhone,
+                })
+                .ToListAsync();
+
+            return View(companies);
         }
 
 

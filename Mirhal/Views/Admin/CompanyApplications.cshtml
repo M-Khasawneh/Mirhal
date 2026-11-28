@@ -1,0 +1,81 @@
+﻿@model List<Mirhal.ViewModels.CompanyApplicationViewModel>
+
+@{
+    ViewData["Title"] = "Company Applications";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+        <h2 class="fw-bold">Company Applications</h2>
+        <p class="text-muted">
+            View pending company registration applications.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-semibold">Pending Applications</h5>
+
+                <span class="badge bg-warning text-dark">
+                    @Model.Count Pending
+                </span>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Count == 0)
+            {
+                <div class="text-center py-5">
+                    <h5>No pending applications</h5>
+                    <p class="text-muted mb-0">
+                        New company applications will appear here.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Company ID</th>
+                                <th>Company Name</th>
+                                <th>Owner Name</th>
+                                <th>City</th>
+                                <th>Company Phone</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var company in Model)
+                            {
+                                <tr>
+                                    <td>#@company.CompanyId</td>
+                                    <td class="fw-semibold">
+                                        @company.CompanyName
+                                    </td>
+                                    <td>@company.OwnerName</td>
+                                    <td>@company.City</td>
+                                    <td>@company.CompanyPhone</td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
