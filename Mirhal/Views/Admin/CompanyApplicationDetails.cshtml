@@ -1,0 +1,145 @@
+@model Mirhal.Models.Entities.Company
+
+@{
+    ViewData["Title"] = "Company application details";
+    ViewData["ApplicationNumber"] = Model.CompanyId;
+    var icons = Url.Content("~/images/mirhal-icons.svg");
+   
+    var statusClass = Model.Status.ToString().ToLowerInvariant();
+    var owner = Model.User;
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/company-application-details.css" asp-append-version="true" />
+}
+
+<a class="mh-application-back" asp-controller="Admin" asp-action="CompanyApplications">
+    <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#back")"></use></svg>
+    Company applications
+</a>
+
+<header class="mh-application-heading mh-application-details-heading">
+    <div class="mh-application-company">
+        @if (!string.IsNullOrWhiteSpace(Model.LogoPath))
+        {
+            <img class="mh-application-company-logo" src="@Model.LogoPath" alt="" />
+        }
+        else
+        {
+            <span class="mh-application-icon-tile mh-application-company-logo">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#building")"></use></svg>
+            </span>
+        }
+        <div>
+            <h1>@Model.CompanyName</h1>
+            <p>Application #@Model.CompanyId · @Model.City</p>
+        </div>
+    </div>
+    <span class="mh-application-status mh-application-status-@statusClass">@Model.Status</span>
+</header>
+
+<div class="mh-application-detail-grid">
+    <div class="mh-application-detail-column">
+        <section class="mh-application-surface mh-application-panel" aria-labelledby="mh-company-information">
+            <div class="mh-application-panel-title">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#building")"></use></svg>
+                <h2 id="mh-company-information">Company information</h2>
+            </div>
+            <dl class="mh-application-fields">
+                <div><dt>Company name</dt><dd>@Model.CompanyName</dd></div>
+                <div><dt>City</dt><dd>@Model.City</dd></div>
+                <div><dt>Company phone</dt><dd><bdi>@Model.CompanyPhone</bdi></dd></div>
+                <div><dt>Deposit percentage</dt><dd>@(Model.DepositPercentage is decimal deposit ? $"{deposit:0.##}%" : "Not provided")</dd></div>
+                <div><dt>Address</dt><dd>@(string.IsNullOrWhiteSpace(Model.Address) ? "Not provided" : Model.Address)</dd></div>
+                <div><dt>Account status</dt><dd>@(Model.IsSuspended ? "Suspended" : "Not suspended")</dd></div>
+                <div class="mh-application-field-wide">
+                    <dt>Description</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(Model.CompanyDescription) ? "Not provided" : Model.CompanyDescription)</dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="mh-application-surface mh-application-panel" aria-labelledby="mh-owner-information">
+            <div class="mh-application-panel-title">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#user")"></use></svg>
+                <h2 id="mh-owner-information">Owner information</h2>
+            </div>
+            <dl class="mh-application-fields">
+                <div><dt>Full name</dt><dd><bdi>@(owner?.FullName ?? "Not provided")</bdi></dd></div>
+                <div><dt>Email address</dt><dd><bdi>@(owner?.Email ?? "Not provided")</bdi></dd></div>
+                <div><dt>Phone number</dt><dd><bdi>@(owner?.PhoneNumber ?? "Not provided")</bdi></dd></div>
+                <div>
+                    <dt>Email confirmation</dt>
+                    <dd>
+                        @if (owner?.EmailConfirmed == true)
+                        {
+                            <span class="mh-application-status mh-application-status-approved">Verified</span>
+                        }
+                        else
+                        {
+                            <span class="mh-application-status mh-application-status-neutral">Unverified</span>
+                        }
+                    </dd>
+                </div>
+            </dl>
+        </section>
+    </div>
+
+    <div class="mh-application-detail-column">
+        <section class="mh-application-surface mh-application-panel" aria-labelledby="mh-company-documents">
+            <div class="mh-application-panel-title">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#folder")"></use></svg>
+                <h2 id="mh-company-documents">Company documents</h2>
+            </div>
+            @if (Model.CompanyDocuments.Count == 0)
+            {
+                <p class="mh-application-panel-text">No documents have been submitted.</p>
+            }
+            else
+            {
+                <ul class="mh-application-documents">
+                    @foreach (var document in Model.CompanyDocuments)
+                    {
+                        var label = document.DocumentType switch
+                        {
+                            "RegistrationCertificate" => "Company registration certificate",
+                            "TradeLicense" => "Trade license",
+                            _ => document.DocumentType
+
+                        };
+
+
+                        <li>
+
+                            <span class="mh-application-icon-tile">
+                                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#file")"></use></svg>
+
+                            </span>
+
+                            <div class="mh-application-document-name">
+                                <strong>@label</strong>
+                                <small>Submitted document</small>
+
+                            </div>
+                           
+                           
+                                <a class="mh-admin-button" 
+                                asp-controller="Admin"
+                                asp-action="ViewCompanyDocument"
+                                   asp-route-id="@document.CompanyDocumentId"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   aria-label="View @label (opens in a new tab)">
+                                   View
+                               </a>
+                            
+                        </li>
+
+                    }
+                </ul>
+            }
+        </section>
+
+        
+    </div>
+</div>

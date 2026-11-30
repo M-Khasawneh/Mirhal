@@ -1,81 +1,108 @@
-﻿@model List<Mirhal.ViewModels.CompanyApplicationViewModel>
+@model List<Mirhal.ViewModels.CompanyApplicationViewModel>
 
 @{
-    ViewData["Title"] = "Company Applications";
+    ViewData["Title"] = "Company applications";
+    ViewData["PendingCompanyCount"] = Model.Count;
+    var icons = Url.Content("~/images/mirhal-icons.svg");
+    var applicationLabel = Model.Count == 1 ? "application" : "applications";
 }
 
-<div class="container-fluid py-4">
+@section Styles {
+    <link rel="stylesheet" href="~/css/company-application-details.css" asp-append-version="true" />
+}
 
-    <div class="mb-4">
-        <h2 class="fw-bold">Company Applications</h2>
-        <p class="text-muted">
-            View pending company registration applications.
+<header class="mh-application-heading">
+    <h1>Company applications</h1>
+    <p>Review pending requests from rental companies.</p>
+</header>
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-warning" role="alert">
+        @TempData["ErrorMessage"]
+    </div>
+}
+<section class="mh-application-surface" aria-labelledby="mh-application-list-title" data-application-queue>
+    <div class="mh-application-toolbar">
+        <div class="mh-application-toolbar-title">
+            <h2 id="mh-application-list-title">Awaiting review</h2>
+            <span class="mh-application-status">@Model.Count pending</span>
+        </div>
+
+        @if (Model.Count > 0)
+        {
+            <label class="mh-application-search" hidden>
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#search")"></use></svg>
+                <span class="visually-hidden">Search applications</span>
+                <input type="search" data-application-search placeholder="Search companies or cities" autocomplete="off" />
+            </label>
+        }
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="mh-application-empty">
+            <span class="mh-application-icon-tile">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#inbox")"></use></svg>
+            </span>
+            <h3>No pending applications</h3>
+            <p>New company applications will appear here.</p>
+        </div>
+    }
+    else
+    {
+        <div class="mh-application-table-wrap">
+            <table class="mh-application-table" role="table" aria-labelledby="mh-application-list-title">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col">Company</th>
+                        <th scope="col">Owner</th>
+                        <th scope="col">City</th>
+                        <th scope="col">Company phone</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Action</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach (var company in Model)
+                    {
+                        <tr role="row" data-application-row>
+                            <td role="cell">
+                                <div class="mh-application-company">
+                                    <span class="mh-application-icon-tile">
+                                        <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#building")"></use></svg>
+                                    </span>
+                                    <div><strong>@company.CompanyName</strong><small>#@company.CompanyId</small></div>
+                                </div>
+                            </td>
+                            <td role="cell" data-label="Owner">@(string.IsNullOrWhiteSpace(company.OwnerName) ? "Not provided" : company.OwnerName)</td>
+                            <td role="cell" data-label="City">@company.City</td>
+                            <td role="cell" data-label="Company phone"><bdi>@company.CompanyPhone</bdi></td>
+                            <td role="cell"><span class="mh-application-status">Pending</span></td>
+                            <td role="cell">
+                                <a class="mh-admin-button" asp-controller="Admin" asp-action="CompanyApplicationDetails"
+                                   asp-route-id="@company.CompanyId" aria-label="Review @company.CompanyName">
+                                    Review
+                                    <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#chevron")"></use></svg>
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="mh-application-empty" data-application-no-results hidden>
+            <h3>No matching applications</h3>
+            <p>Try a company name, owner, city, phone number, or application number.</p>
+        </div>
+        <p class="mh-application-count" data-application-count aria-live="polite">
+            Showing @Model.Count of @Model.Count pending @applicationLabel
         </p>
-    </div>
+    }
+</section>
 
-    <div class="card border-0 shadow-sm">
-
-        <div class="card-header bg-white py-3">
-            <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-semibold">Pending Applications</h5>
-
-                <span class="badge bg-warning text-dark">
-                    @Model.Count Pending
-                </span>
-            </div>
-        </div>
-
-        <div class="card-body">
-
-            @if (Model.Count == 0)
-            {
-                <div class="text-center py-5">
-                    <h5>No pending applications</h5>
-                    <p class="text-muted mb-0">
-                        New company applications will appear here.
-                    </p>
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-
-                        <thead class="table-light">
-                            <tr>
-                                <th>Company ID</th>
-                                <th>Company Name</th>
-                                <th>Owner Name</th>
-                                <th>City</th>
-                                <th>Company Phone</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var company in Model)
-                            {
-                                <tr>
-                                    <td>#@company.CompanyId</td>
-                                    <td class="fw-semibold">
-                                        @company.CompanyName
-                                    </td>
-                                    <td>@company.OwnerName</td>
-                                    <td>@company.City</td>
-                                    <td>@company.CompanyPhone</td>
-                                    <td>
-                                        <span class="badge bg-warning text-dark">
-                                            Pending
-                                        </span>
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-
-                    </table>
-                </div>
-            }
-
-        </div>
-    </div>
-</div>
+@section Scripts {
+    @if (Model.Count > 0)
+    {
+        <script src="~/js/company-applications.js" asp-append-version="true"></script>
+    }
+}

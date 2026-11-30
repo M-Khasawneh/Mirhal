@@ -1,388 +1,260 @@
-﻿    @model Mirhal.ViewModels.RegisterViewModel
-    @{
-        ViewData["Title"] = "Create Account - Mirhal";
+@model Mirhal.ViewModels.RegisterViewModel
 
-        var activeTab = ViewData["ActiveTab"]?.ToString() == "business"
-            ? "business"
-            : "customer";
-    }
+@{
+    Layout = null;
+    var businessActive = string.Equals(ViewData["ActiveTab"] as string, "business", StringComparison.Ordinal);
+    var initialAccount = businessActive ? "business" : "customer";
+    var icons = Url.Content("~/images/mirhal-icons.svg");
+    var governorates = new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafilah", "Maan", "Aqaba", "Mafraq", "Jerash", "Ajloun" };
+}
 
-    <div class="container mt-5 mb-5">
-        <div class="row justify-content-center">
-            <div class="col-md-8 col-lg-7">
-
-                <div class="card shadow-sm">
-                    <div class="card-body p-4">
-
-                        <h3 class="text-center mb-3">
-                            Create Account
-                        </h3>
-
-                        <p class="text-muted text-center mb-4">
-                            Join Mirhal as a customer or business owner.
-                        </p>
-
-                         @* Registration Tabs *@
-                        <ul class="nav nav-tabs nav-fill mb-4"
-                            id="registerTabs"
-                            role="tablist">
-
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link @(activeTab == "customer" ? "active" : "")"
-                                        id="customer-tab"
-                                        data-bs-toggle="tab"
-                                        data-bs-target="#customerForm"
-                                        type="button"
-                                        role="tab"
-                                        aria-controls="customerForm"
-                                        aria-selected="@(activeTab == "customer" ? "true" : "false")">
-                                    Customer
-                                </button>
-                            </li>
-
-                            <li class="nav-item" role="presentation">
-                                <button class="nav-link @(activeTab == "business" ? "active" : "")"
-                                        id="business-tab"
-                                        data-bs-toggle="tab"
-                                        data-bs-target="#businessForm"
-                                        type="button"
-                                        role="tab"
-                                        aria-controls="businessForm"
-                                        aria-selected="@(activeTab == "business" ? "true" : "false")">
-                                    Business Owner
-                                </button>
-                            </li>
-
-                        </ul>
-
-                        @*  Tabs Content  *@
-                        <div class="tab-content" id="registerTabsContent">
-
-                            @* Customer registration *@
-                            <div class="tab-pane fade @(activeTab == "customer" ? "show active" : "")"
-                                 id="customerForm"
-                                 role="tabpanel"
-                                 aria-labelledby="customer-tab">
-
-                                <h5 class="text-center mb-4">
-                                    Create Customer Account
-                                </h5>
-
-                                <form asp-controller="Account"
-                                      asp-action="RegisterCustomer"
-                                      method="post">
-
-                                    @Html.AntiForgeryToken()
-
-                                    @if (activeTab == "customer")
-                                    {
-                                        <div asp-validation-summary="ModelOnly"
-                                             class="text-danger mb-3"></div>
-                                    }
-
-                                    <div class="mb-3">
-                                        <label asp-for="Customer.FullName"
-                                               class="form-label">
-                                            Full Name
-                                        </label>
-                                        <input asp-for="Customer.FullName"
-                                               class="form-control"
-                                               autocomplete="name" />
-                                        <span asp-validation-for="Customer.FullName"
-                                              class="text-danger"></span>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label asp-for="Customer.Email"
-                                               class="form-label">
-                                            Email Address
-                                        </label>
-                                        <input asp-for="Customer.Email"
-                                               type="email"
-                                               class="form-control"
-                                               autocomplete="email" />
-                                        <span asp-validation-for="Customer.Email"
-                                              class="text-danger"></span>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label asp-for="Customer.PhoneNumber"
-                                               class="form-label">
-                                            Phone Number
-                                        </label>
-                                        <input asp-for="Customer.PhoneNumber"
-                                               type="tel"
-                                               class="form-control"
-                                               autocomplete="tel" />
-                                        <span asp-validation-for="Customer.PhoneNumber"
-                                              class="text-danger"></span>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label asp-for="Customer.Password"
-                                               class="form-label">
-                                            Password
-                                        </label>
-                                        <input asp-for="Customer.Password"
-                                               type="password"
-                                               class="form-control"
-                                               autocomplete="new-password" />
-                                        <span asp-validation-for="Customer.Password"
-                                              class="text-danger"></span>
-                                    </div>
-
-                                    <div class="mb-4">
-                                        <label asp-for="Customer.ConfirmPassword"
-                                               class="form-label">
-                                            Confirm Password
-                                        </label>
-                                        <input asp-for="Customer.ConfirmPassword"
-                                               type="password"
-                                               class="form-control"
-                                               autocomplete="new-password" />
-                                        <span asp-validation-for="Customer.ConfirmPassword"
-                                              class="text-danger"></span>
-                                    </div>
-
-                                    <button type="submit"
-                                            class="btn btn-primary w-100">
-                                        Create Customer Account
-                                    </button>
-
-                                </form>
-                            </div>
-
-                      
-    @* BUSINESS OWNER REGISTRATION *@
-    <div class="tab-pane fade @(activeTab == "business" ? "show active" : "")"
-         id="businessForm"
-         role="tabpanel"
-         aria-labelledby="business-tab">
-
-        <h5 class="text-center mb-4">
-            Register Your Company
-        </h5>
-
-        <form asp-controller="Account"
-              asp-action="RegisterBusinessOwner"
-              method="post"
-              enctype="multipart/form-data">
-
-            @Html.AntiForgeryToken()
-
-            @if (activeTab == "business")
-            {
-                <div asp-validation-summary="ModelOnly"
-                     class="text-danger mb-3"></div>
-            }
-
-            <h6 class="mb-3">
-                Owner Information
-            </h6>
-
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.FullName"
-                       class="form-label">
-                    Full Name
-                </label>
-
-                <input asp-for="BusinessOwner.FullName"
-                       class="form-control"
-                       autocomplete="name" />
-
-                <span asp-validation-for="BusinessOwner.FullName"
-                      class="text-danger"></span>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172b45" />
+    <title>Create your account | Mirhal</title>
+    <link rel="stylesheet" href="~/css/register.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="shell">
+        <aside class="story" aria-label="About Mirhal">
+            <img class="story-photo" src="~/images/admin-desert-road.webp" asp-append-version="true" alt="" fetchpriority="high" />
+            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Mirhal home">
+                <span class="brand-mark">
+                    <svg aria-hidden="true"><use href="@($"{icons}#brand")"></use></svg>
+                </span>
+                Mirhal
+            </a>
+            <div class="story-copy">
+                <h2>Your next drive starts here.</h2>
+                <p>Rent a car in Jordan or bring your rental company to Mirhal.</p>
             </div>
+        </aside>
 
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.Email"
-                       class="form-label">
-                    Email Address
-                </label>
+        <main class="content">
+            
 
-                <input asp-for="BusinessOwner.Email"
-                       type="email"
-                       class="form-control"
-                       autocomplete="email" />
-
-                <span asp-validation-for="BusinessOwner.Email"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.PhoneNumber"
-                       class="form-label">
-                    Phone Number
-                </label>
-
-                <input asp-for="BusinessOwner.PhoneNumber"
-                       type="tel"
-                       class="form-control"
-                       autocomplete="tel" />
-
-                <span asp-validation-for="BusinessOwner.PhoneNumber"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.Password"
-                       class="form-label">
-                    Password
-                </label>
-
-                <input asp-for="BusinessOwner.Password"
-                       type="password"
-                       class="form-control"
-                       autocomplete="new-password" />
-
-                <span asp-validation-for="BusinessOwner.Password"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-4">
-                <label asp-for="BusinessOwner.ConfirmPassword"
-                       class="form-label">
-                    Confirm Password
-                </label>
-
-                <input asp-for="BusinessOwner.ConfirmPassword"
-                       type="password"
-                       class="form-control"
-                       autocomplete="new-password" />
-
-                <span asp-validation-for="BusinessOwner.ConfirmPassword"
-                      class="text-danger"></span>
-            </div>
-
-            <hr class="my-4" />
-
-            <h6 class="mb-3">
-                Company Information
-            </h6>
-
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.CompanyName"
-                       class="form-label">
-                    Company Name
-                </label>
-
-                <input asp-for="BusinessOwner.CompanyName"
-                       class="form-control" />
-
-                <span asp-validation-for="BusinessOwner.CompanyName"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.CompanyPhone"
-                       class="form-label">
-                    Company Phone
-                </label>
-
-                <input asp-for="BusinessOwner.CompanyPhone"
-                       type="tel"
-                       class="form-control" />
-
-                <span asp-validation-for="BusinessOwner.CompanyPhone"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-4">
-                <label asp-for="BusinessOwner.City"
-                       class="form-label">
-                    Governorate
-                </label>
-
-                <select asp-for="BusinessOwner.City"
-                        class="form-select">
-
-                    <option value="">Select Governorate</option>
-                    <option value="Amman">Amman</option>
-                    <option value="Irbid">Irbid</option>
-                    <option value="Zarqa">Zarqa</option>
-                    <option value="Balqa">Balqa</option>
-                    <option value="Madaba">Madaba</option>
-                    <option value="Karak">Karak</option>
-                    <option value="Tafilah">Tafilah</option>
-                    <option value="Maan">Maan</option>
-                    <option value="Aqaba">Aqaba</option>
-                    <option value="Mafraq">Mafraq</option>
-                    <option value="Jerash">Jerash</option>
-                    <option value="Ajloun">Ajloun</option>
-
-                </select>
-
-                <span asp-validation-for="BusinessOwner.City"
-                      class="text-danger"></span>
-            </div>
-
-            <hr class="my-4" />
-
-            <h6 class="mb-3">
-                Company Documents
-            </h6>
-
-            <div class="mb-3">
-                <label asp-for="BusinessOwner.RegistrationCertificate"
-                       class="form-label">
-                    Registration Certificate
-                </label>
-
-                <input asp-for="BusinessOwner.RegistrationCertificate"
-                       type="file"
-                       class="form-control"
-                       accept=".pdf,.jpg,.jpeg,.png" />
-
-                <span asp-validation-for="BusinessOwner.RegistrationCertificate"
-                      class="text-danger"></span>
-            </div>
-
-            <div class="mb-4">
-                <label asp-for="BusinessOwner.TradeLicense"
-                       class="form-label">
-                    Trade License
-                </label>
-
-                <input asp-for="BusinessOwner.TradeLicense"
-                       type="file"
-                       class="form-control"
-                       accept=".pdf,.jpg,.jpeg,.png" />
-
-                <span asp-validation-for="BusinessOwner.TradeLicense"
-                      class="text-danger"></span>
-            </div>
-
-            <p class="text-muted small">
-                Your company registration will be reviewed
-                before approval.
-            </p>
-
-            <button type="submit"
-                    class="btn btn-primary w-100">
-                Register Company
-            </button>
-
-        </form>
-    </div>
-
-
-                        </div>
-
-                        <p class="text-center mt-4 mb-0">
-                            Already have an account?
-                            <a asp-controller="Account"
-                               asp-action="Login">
-                                Sign In
-                            </a>
-                        </p>
-
-                    </div>
+            <section class="signup" aria-labelledby="page-title" data-registration data-initial-account="@initialAccount">
+                <div class="intro">
+                    <h1 id="page-title">Create your account</h1>
+                    <p>Choose how you’ll use Mirhal.</p>
                 </div>
-                    
+
+                <div class="tabs" data-register-tabs aria-label="Account type">
+                    <a id="customer-account-tab" class="tab" href="#customer-registration" data-account-type="customer">
+                        <span class="tile"><svg aria-hidden="true"><use href="@($"{icons}#user")"></use></svg></span>
+                        <span class="tab-text"><strong>Customer</strong><small>Rent a car</small></span>
+                        <span class="selected-dot" aria-hidden="true"></span>
+                    </a>
+                    <a id="business-account-tab" class="tab" href="#business-registration" data-account-type="business">
+                        <span class="tile"><svg aria-hidden="true"><use href="@($"{icons}#building")"></use></svg></span>
+                        <span class="tab-text"><strong>Business owner</strong><small>Register a rental company</small></span>
+                        <span class="selected-dot" aria-hidden="true"></span>
+                    </a>
+                </div>
+
+                <section class="registration-panel" id="customer-registration" aria-labelledby="customer-details">
+                    <form asp-controller="Account" asp-action="RegisterCustomer" asp-antiforgery="true" method="post">
+                        <div class="panel-heading"><h2 id="customer-details">Customer details</h2></div>
+                        @if (!businessActive && !ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="form-errors" role="alert"></div>
+                        }
+                        <div class="fields">
+                            <div class="field wide">
+                                <label asp-for="Customer.FullName">Full name</label>
+                                <input asp-for="Customer.FullName" type="text" class="input" autocomplete="name"
+                                       placeholder="Your full name" aria-describedby="Customer_FullName_error" required />
+                                <span asp-validation-for="Customer.FullName" id="Customer_FullName_error" class="error"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="Customer.Email">Email address</label>
+                                <input asp-for="Customer.Email" type="email" class="input" autocomplete="email"
+                                       placeholder="you@example.com" aria-describedby="Customer_Email_error" required />
+                                <span asp-validation-for="Customer.Email" id="Customer_Email_error" class="error"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="Customer.PhoneNumber">Phone number</label>
+                                <input asp-for="Customer.PhoneNumber" type="tel" class="input" autocomplete="tel"
+                                       placeholder="07X XXX XXXX" aria-describedby="Customer_PhoneNumber_error" required />
+                                <span asp-validation-for="Customer.PhoneNumber" id="Customer_PhoneNumber_error" class="error"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="Customer.Password">Password</label>
+                                <div class="password">
+                                    <input asp-for="Customer.Password" type="password" class="input" autocomplete="new-password"
+                                           placeholder="Enter a password" aria-describedby="Customer_Password_help Customer_Password_error" minlength="6" required />
+                                    <button type="button" data-register-password aria-controls="Customer_Password" data-password-label="password"
+                                            aria-label="Show password" hidden>Show</button>
+                                </div>
+                                <p class="help" id="Customer_Password_help">Use at least 6 characters.</p>
+                                <span asp-validation-for="Customer.Password" id="Customer_Password_error" class="error"></span>
+                            </div>
+                            <div class="field">
+                                <label asp-for="Customer.ConfirmPassword">Confirm password</label>
+                                <div class="password">
+                                    <input asp-for="Customer.ConfirmPassword" type="password" class="input" autocomplete="new-password"
+                                           placeholder="Repeat your password" aria-describedby="Customer_ConfirmPassword_error" required />
+                                    <button type="button" data-register-password aria-controls="Customer_ConfirmPassword" data-password-label="confirm password"
+                                            aria-label="Show confirm password" hidden>Show</button>
+                                </div>
+                                <span asp-validation-for="Customer.ConfirmPassword" id="Customer_ConfirmPassword_error" class="error"></span>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn primary" type="submit">
+                                Create customer account
+                                <svg aria-hidden="true"><use href="@($"{icons}#arrow")"></use></svg>
+                            </button>
+                        </div>
+                    </form>
+                </section>
+
+                <section class="registration-panel" id="business-registration" aria-label="Company registration">
+                    <h2 class="fallback-heading" data-register-fallback-heading>Register your company</h2>
+                    <ol class="stepper" data-register-stepper aria-label="Company registration progress" hidden>
+                        <li><span class="step-number" aria-hidden="true">1</span>Owner</li>
+                        <li><span class="step-number" aria-hidden="true">2</span>Company</li>
+                        <li><span class="step-number" aria-hidden="true">3</span>Documents</li>
+                    </ol>
+                    <form asp-controller="Account" asp-action="RegisterBusinessOwner" asp-antiforgery="true"
+                          method="post" enctype="multipart/form-data" data-company-registration>
+                        @if (businessActive && !ViewData.ModelState.IsValid)
+                        {
+                            <div asp-validation-summary="All" class="form-errors" role="alert"></div>
+                            <p class="help retry-help">Re-enter your password and select both documents again.</p>
+                        }
+
+                        <fieldset data-register-step>
+                            <legend tabindex="-1">Owner information</legend>
+                            <div class="fields">
+                                <div class="field wide">
+                                    <label asp-for="BusinessOwner.FullName">Full name</label>
+                                    <input asp-for="BusinessOwner.FullName" type="text" class="input" autocomplete="name"
+                                           placeholder="Your full name" aria-describedby="BusinessOwner_FullName_error" required />
+                                    <span asp-validation-for="BusinessOwner.FullName" id="BusinessOwner_FullName_error" class="error"></span>
+                                </div>
+                                <div class="field">
+                                    <label asp-for="BusinessOwner.Email">Email address</label>
+                                    <input asp-for="BusinessOwner.Email" type="email" class="input" autocomplete="email"
+                                           placeholder="you@example.com" aria-describedby="BusinessOwner_Email_error" required />
+                                    <span asp-validation-for="BusinessOwner.Email" id="BusinessOwner_Email_error" class="error"></span>
+                                </div>
+                                <div class="field">
+                                    <label asp-for="BusinessOwner.PhoneNumber">Phone number</label>
+                                    <input asp-for="BusinessOwner.PhoneNumber" type="tel" class="input" autocomplete="tel"
+                                           placeholder="07X XXX XXXX" aria-describedby="BusinessOwner_PhoneNumber_error" required />
+                                    <span asp-validation-for="BusinessOwner.PhoneNumber" id="BusinessOwner_PhoneNumber_error" class="error"></span>
+                                </div>
+                                <div class="field">
+                                    <label asp-for="BusinessOwner.Password">Password</label>
+                                    <div class="password">
+                                        <input asp-for="BusinessOwner.Password" type="password" class="input" autocomplete="new-password"
+                                               placeholder="Enter a password" aria-describedby="BusinessOwner_Password_help BusinessOwner_Password_error" minlength="6" required />
+                                        <button type="button" data-register-password aria-controls="BusinessOwner_Password" data-password-label="password"
+                                                aria-label="Show password" hidden>Show</button>
+                                    </div>
+                                    <p class="help" id="BusinessOwner_Password_help">Use at least 6 characters.</p>
+                                    <span asp-validation-for="BusinessOwner.Password" id="BusinessOwner_Password_error" class="error"></span>
+                                </div>
+                                <div class="field">
+                                    <label asp-for="BusinessOwner.ConfirmPassword">Confirm password</label>
+                                    <div class="password">
+                                        <input asp-for="BusinessOwner.ConfirmPassword" type="password" class="input" autocomplete="new-password"
+                                               placeholder="Repeat your password" aria-describedby="BusinessOwner_ConfirmPassword_error" required />
+                                        <button type="button" data-register-password aria-controls="BusinessOwner_ConfirmPassword" data-password-label="confirm password"
+                                                aria-label="Show confirm password" hidden>Show</button>
+                                    </div>
+                                    <span asp-validation-for="BusinessOwner.ConfirmPassword" id="BusinessOwner_ConfirmPassword_error" class="error"></span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset data-register-step>
+                            <legend tabindex="-1">Company information</legend>
+                            <div class="fields">
+                                <div class="field wide">
+                                    <label asp-for="BusinessOwner.CompanyName">Company name</label>
+                                    <input asp-for="BusinessOwner.CompanyName" class="input" autocomplete="organization" required
+                                           placeholder="Registered company name" aria-describedby="BusinessOwner_CompanyName_error" />
+                                    <span asp-validation-for="BusinessOwner.CompanyName" id="BusinessOwner_CompanyName_error" class="error"></span>
+                                </div>
+                                <div class="field">
+                                    <label asp-for="BusinessOwner.CompanyPhone">Company phone</label>
+                                    <input asp-for="BusinessOwner.CompanyPhone" class="input" type="tel" required
+                                           placeholder="07X XXX XXXX" aria-describedby="BusinessOwner_CompanyPhone_error" />
+                                    <span asp-validation-for="BusinessOwner.CompanyPhone" id="BusinessOwner_CompanyPhone_error" class="error"></span>
+                                </div>
+                                <div class="field">
+                                    <label asp-for="BusinessOwner.City">Governorate</label>
+                                    <select asp-for="BusinessOwner.City" class="input" aria-describedby="BusinessOwner_City_error" required>
+                                        <option value="">Select governorate</option>
+                                        @foreach (var governorate in governorates)
+                                        {
+                                            <option value="@governorate">@governorate</option>
+                                        }
+                                    </select>
+                                    <span asp-validation-for="BusinessOwner.City" id="BusinessOwner_City_error" class="error"></span>
+                                </div>
+                            </div>
+                        </fieldset>
+
+                        <fieldset data-register-step>
+                            <legend tabindex="-1">Company documents</legend>
+                            <p id="upload-help" class="document-help">PDF, JPG, or PNG. Up to 5 MB per file.</p>
+                            <div class="uploads">
+                                <div class="field upload">
+                                    <span class="tile">
+                                        <svg aria-hidden="true"><use href="@($"{icons}#file")"></use></svg>
+                                    </span>
+                                    <div>
+                                        <label asp-for="BusinessOwner.RegistrationCertificate">Registration certificate</label>
+                                        <input asp-for="BusinessOwner.RegistrationCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png"
+                                               aria-describedby="upload-help BusinessOwner_RegistrationCertificate_error" required />
+                                        <span asp-validation-for="BusinessOwner.RegistrationCertificate" id="BusinessOwner_RegistrationCertificate_error" class="error"></span>
+                                    </div>
+                                </div>
+                                <div class="field upload">
+                                    <span class="tile">
+                                        <svg aria-hidden="true"><use href="@($"{icons}#file")"></use></svg>
+                                    </span>
+                                    <div>
+                                        <label asp-for="BusinessOwner.TradeLicense">Trade license</label>
+                                        <input asp-for="BusinessOwner.TradeLicense" type="file" accept=".pdf,.jpg,.jpeg,.png"
+                                               aria-describedby="upload-help BusinessOwner_TradeLicense_error" required />
+                                        <span asp-validation-for="BusinessOwner.TradeLicense" id="BusinessOwner_TradeLicense_error" class="error"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="review-note">
+                                <svg aria-hidden="true"><use href="@($"{icons}#info")"></use></svg>
+                                Your company application will be reviewed before approval.
+                            </p>
+                        </fieldset>
+
+                        <div class="actions">
+                            <button class="btn" type="button" data-register-back hidden>Back</button>
+                            <button class="btn primary" type="submit">
+                                <span data-register-submit-label>Register company</span>
+                                <svg aria-hidden="true"><use href="@($"{icons}#arrow")"></use></svg>
+                            </button>
+                        </div>
+                    </form>
+
+                </section>
+                <div class="sign-in">
+                Already have an account?
+                <a class="text-button" asp-controller="Account" asp-action="Login">Sign in</a>
             </div>
-        </div>
+            </section>
+            
+        </main>
     </div>
 
-    @section Scripts {
-        <partial name="_ValidationScriptsPartial" />
-    }
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/register.js" asp-append-version="true"></script>
+</body>
+</html>

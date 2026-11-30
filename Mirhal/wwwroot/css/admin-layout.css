@@ -143,12 +143,12 @@
     display: flex;
     min-height: 2.75rem;
     align-items: center;
-    gap: .75rem;
+    gap: .6rem;
     padding: .5rem .625rem;
     border: 1px solid transparent;
     border-radius: .625rem;
     color: #d2dbe9;
-    font-size: .875rem;
+    font-size: .84rem;
     font-weight: 600;
     text-decoration: none;
     transition: background-color .16s ease, color .16s ease;
@@ -159,13 +159,13 @@
     color: #fff;
 }
 
-.mh-admin-nav-item[aria-current="page"] {
+.mh-admin-nav-item[aria-current] {
     border-color: #5c513e;
     background: #333947;
     color: #f5d6a8;
 }
 
-.mh-admin-nav-item[aria-current="page"]::before {
+.mh-admin-nav-item[aria-current]::before {
     position: absolute;
     inset-block: .65rem;
     inset-inline-start: -1px;
@@ -270,17 +270,6 @@
     font-weight: 700;
     text-overflow: ellipsis;
     white-space: nowrap;
-}
-
-.mh-admin-breadcrumb-current::before {
-    display: inline-block;
-    width: .35em;
-    height: .35em;
-    margin-inline: .125rem .65rem;
-    border-block-end: 1px solid #8a96a9;
-    border-inline-end: 1px solid #8a96a9;
-    content: "";
-    transform: translateY(-.12em) rotate(45deg);
 }
 
 .mh-admin-account {
@@ -388,10 +377,10 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    min-height: clamp(16.5rem, 25vw, 22rem);
+    min-height: clamp(14rem, 19vw, 17rem);
     align-items: center;
     overflow: hidden;
-    padding: clamp(1.5rem, 5vw, 4rem);
+    padding: clamp(1.5rem, 3.3vw, 3rem);
     border: 1px solid #243850;
     border-radius: 1.125rem;
     background: var(--mh-admin-navy);
@@ -410,10 +399,11 @@
 .mh-admin-welcome-image {
     object-fit: cover;
     object-position: left 54%;
+    transform: scaleX(-1);
 }
 
 .mh-admin-welcome::after {
-    background: linear-gradient(270deg, #112239 0%, #112239f0 25%, #112239a0 49%, #11223908 100%);
+    background: linear-gradient(90deg, #112239 0%, #112239f0 27%, #112239a0 53%, #11223908 100%);
     content: "";
 }
 
@@ -532,18 +522,14 @@
         gap: .25rem;
     }
 
-    .mh-admin-breadcrumb-current::before {
-        margin-inline: .125rem .4rem;
-    }
+
 
     .mh-admin-welcome::after {
-        background: linear-gradient(270deg, #112239f7 0%, #112239d9 42%, #11223952 100%);
+        background: linear-gradient(90deg, #112239f7 0%, #112239df 47%, #11223965 100%);
     }
 }
 
 @media (max-width: 380px) {
-    .mh-admin-breadcrumb li:first-child,
-    .mh-admin-breadcrumb-current::before,
     .mh-admin-account-chevron {
         display: none;
     }
@@ -564,196 +550,236 @@
    Dashboard Statistics
 ======================================== */
 
+.mh-admin-overview {
+    display: grid;
+    grid-template-columns: minmax(0, 2.1fr) minmax(14rem, 1fr);
+    gap: 1rem;
+}
+
+.mh-admin-queue-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.2rem;
+    border: 1px solid #eadfcf;
+    border-radius: .95rem;
+    background: #fffcf6;
+    box-shadow: 0 8px 18px -15px #10203842;
+}
+
+.mh-admin-queue-card-heading {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.mh-admin-queue-card h2 {
+    margin: 0;
+    font-size: 1.13rem;
+    font-weight: 750;
+    letter-spacing: -.02em;
+}
+
+.mh-admin-queue-total {
+    margin-top: .68rem;
+    color: var(--mh-admin-navy);
+    font-size: 2.65rem;
+    font-weight: 730;
+    line-height: 1;
+    letter-spacing: -.05em;
+    font-variant-numeric: tabular-nums;
+}
+
+.mh-admin-queue-card p {
+    margin: .36rem 0 1rem;
+    color: var(--mh-admin-muted);
+    font-size: .85rem;
+}
+
+.mh-admin-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    min-height: 2.38rem;
+    padding: .43rem .72rem;
+    border: 1px solid #d8e0e9;
+    border-radius: .52rem;
+    background: #fff;
+    color: var(--mh-admin-navy);
+    font-size: .83rem;
+    font-weight: 680;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.mh-admin-button:hover {
+    background: #edf2f7;
+    color: var(--mh-admin-navy);
+}
+
+.mh-admin-button .mh-admin-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+.mh-admin-button-primary {
+    min-height: 2.6rem;
+    border-color: var(--mh-admin-navy);
+    background: var(--mh-admin-navy);
+    color: #fff;
+}
+
+.mh-admin-button-primary:hover {
+    background: #294363;
+    color: #fff;
+}
+
+.mh-admin-queue-card .mh-admin-button {
+    justify-content: space-between;
+    width: 100%;
+    margin-top: auto;
+}
+
 .mh-admin-stats {
-    margin-top: 2rem;
+    margin-top: 1.75rem;
 }
 
 .mh-admin-stats-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: .75rem;
 }
 
-    .mh-admin-stats-header h2 {
-        margin: 0 0 .35rem;
-        color: var(--mh-admin-navy);
-        font-size: 1.4rem;
-        font-weight: 750;
-        letter-spacing: -.025em;
-    }
+.mh-admin-stats-header h2 {
+    margin: 0 0 .2rem;
+    color: var(--mh-admin-navy);
+    font-size: 1.25rem;
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
 
-    .mh-admin-stats-header p {
-        margin: 0;
-        color: var(--mh-admin-muted);
-        font-size: .875rem;
-    }
-
-.mh-admin-stats-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .45rem .8rem;
-    background: #fff;
-    border: 1px solid var(--mh-admin-border);
-    border-radius: .5rem;
+.mh-admin-stats-header p {
+    margin: 0;
     color: var(--mh-admin-muted);
-    font-size: .75rem;
-    font-weight: 600;
+    font-size: .83rem;
 }
-
-    .mh-admin-stats-indicator span {
-        width: 8px;
-        height: 8px;
-        background: var(--mh-admin-gold);
-        border-radius: 50%;
-    }
-
-
-/* Statistics Grid */
 
 .mh-admin-stats-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.125rem;
+    gap: .75rem;
+    margin: 0;
 }
-
-
-/* Statistics Card */
 
 .mh-admin-stat-card {
-    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: .65rem;
     min-width: 0;
-    overflow: hidden;
-    padding: 1.5rem;
-    background: #fff;
+    padding: .9rem;
     border: 1px solid var(--mh-admin-border);
-    border-radius: 1rem;
-    box-shadow: 0 3px 12px rgba(23, 43, 69, .025);
-    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    border-radius: .9rem;
+    background: #fff;
+    box-shadow: 0 8px 18px -15px #10203842;
 }
-
-    .mh-admin-stat-card:hover {
-        transform: translateY(-3px);
-        border-color: #cbd5e1;
-        box-shadow: 0 10px 25px rgba(23, 43, 69, .07);
-    }
-
-
-/* Statistics Icons */
 
 .mh-admin-stat-icon {
     display: grid;
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
     place-items: center;
-    width: 3rem;
-    height: 3rem;
-    margin-bottom: 1.25rem;
-    border-radius: .8rem;
+    border-radius: .62rem;
 }
 
-    .mh-admin-stat-icon .mh-admin-icon {
-        width: 1.5rem;
-        height: 1.5rem;
-        stroke-width: 1.8;
-    }
-
-
-/* Icon Colors */
-
-.stat-navy {
-    background: #e8edf5;
-    color: #172b45;
+.mh-admin-stat-description {
+    display: flex;
+    min-width: 0;
+    flex-direction: column-reverse;
+    gap: .28rem;
 }
 
-.stat-amber {
-    background: #fef3c7;
-    color: #a16207;
+.mh-admin-stat-description dt {
+    color: var(--mh-admin-muted);
+    font-size: .77rem;
+    font-weight: 650;
+    line-height: 1.2;
 }
-
-.stat-green {
-    background: #dcfce7;
-    color: #15803d;
-}
-
-.stat-red {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.stat-orange {
-    background: #ffedd5;
-    color: #c2410c;
-}
-
-.stat-blue {
-    background: #dbeafe;
-    color: #2563eb;
-}
-
-
-/* Statistics Typography */
 
 .mh-admin-stat-value {
-    margin-bottom: .6rem;
+    margin: 0;
     color: var(--mh-admin-navy);
-    font-size: clamp(2rem, 3vw, 2.5rem);
-    font-weight: 800;
+    font-size: 1.5rem;
+    font-weight: 750;
     line-height: 1;
-    letter-spacing: -.04em;
+    letter-spacing: -.035em;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
 }
 
-.mh-admin-stat-card h3 {
-    margin: 0 0 .35rem;
-    color: var(--mh-admin-ink);
-    font-size: .95rem;
-    font-weight: 700;
+.stat-navy { background: #edf2f7; color: #355477; }
+.stat-amber { background: #f7edd7; color: #805815; }
+.stat-green { background: #e7f3ed; color: #21644f; }
+.stat-red { background: #f8ebed; color: #9a3b4b; }
+.stat-orange { background: #f9efe5; color: #87542a; }
+.stat-blue { background: #e9f0fa; color: #3b5991; }
+
+.mh-admin-module-grid a.mh-admin-module {
+    height: 100%;
+    text-decoration: none;
 }
 
-.mh-admin-stat-card p {
-    margin: 0;
-    color: var(--mh-admin-muted);
-    font-size: .8125rem;
-    line-height: 1.6;
+.mh-admin-module-grid a.mh-admin-module:hover {
+    border-color: #a8b6c7;
 }
 
+.mh-admin-nav-count {
+    min-width: 1.2rem;
+    margin-inline-start: auto;
+    padding-inline: .24rem;
+    border-radius: .35rem;
+    background: #263951;
+    color: #f4ddba;
+    font-size: .74rem;
+    text-align: center;
+}
 
-/* Responsive Design */
+.mh-admin-breadcrumb-separator {
+    width: .85rem;
+    height: .85rem;
+    color: #79879a;
+}
 
-@media (max-width: 1199.98px) {
+@media (max-width: 767.98px) {
+    .mh-admin-overview {
+        grid-template-columns: 1fr;
+    }
+
     .mh-admin-stats-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
-@media (max-width: 575.98px) {
-    .mh-admin-stats-grid {
-        grid-template-columns: 1fr;
-        gap: .875rem;
-    }
-
+@media (max-width: 430px) {
     .mh-admin-stat-card {
-        padding: 1.25rem;
+        gap: .48rem;
+        padding: .7rem .52rem;
     }
 
-    .mh-admin-stats-header {
-        align-items: flex-start;
-        flex-direction: column;
-    }
-}
-
-
-/* Accessibility */
-
-@media (prefers-reduced-motion: reduce) {
-    .mh-admin-stat-card {
-        transition: none;
+    .mh-admin-stat-icon {
+        width: 2rem;
+        height: 2rem;
     }
 
-        .mh-admin-stat-card:hover {
-            transform: none;
-        }
+    .mh-admin-stat-icon .mh-admin-icon {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .mh-admin-account-label,
+    .mh-admin-breadcrumb [data-breadcrumb-parent] {
+        display: none;
+    }
 }

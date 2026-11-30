@@ -1,17 +1,14 @@
-
 @{
     var pageTitle = ViewData["Title"] as string ?? "Dashboard";
-
-    var isOverview = string.Equals(
-        ViewContext.RouteData.Values["controller"] as string,
-        "Admin",
-        StringComparison.OrdinalIgnoreCase)
-        && string.Equals(
-        ViewContext.RouteData.Values["action"] as string,
-        "Index",
-        StringComparison.OrdinalIgnoreCase);
-
+    var action = ViewContext.RouteData.Values["action"] as string;
+    var isAdmin = string.Equals(ViewContext.RouteData.Values["controller"] as string, "Admin", StringComparison.OrdinalIgnoreCase);
+    var isOverview = isAdmin && string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
+    var isCompanyApplications = isAdmin && string.Equals(action, "CompanyApplications", StringComparison.OrdinalIgnoreCase);
+    var applicationNumber = ViewData["ApplicationNumber"] as int?;
+    var isApplicationDetails = isAdmin && applicationNumber.HasValue;
+    var pendingCount = ViewData["PendingCompanyCount"] as int?;
     var accountName = User.Identity?.Name;
+    var icons = Url.Content("~/images/mirhal-icons.svg");
 }
 
 <!DOCTYPE html>
@@ -95,7 +92,7 @@
 
                         <span class="mh-admin-brand-text">
                             <strong id="mh-admin-brand">Mirhal</strong>
-                            <span>Admin Panel</span>
+                            <span>Admin workspace</span>
                         </span>
 
                     </a>
@@ -124,7 +121,7 @@
                      aria-label="Admin navigation">
 
                     <p class="mh-admin-nav-label">
-                        WORKSPACE
+                        MANAGEMENT
                     </p>
 
                     <a class="mh-admin-nav-item"
@@ -148,31 +145,15 @@
 
                     </a>
 
-                    <a asp-controller="Admin"
-   asp-action="CompanyApplications"
-   class="mh-admin-nav-item"
-   aria-current="@(ViewContext.RouteData.Values["action"]?.ToString() == "CompanyApplications" ? "page" : null)">
-
-    <svg class="mh-admin-icon"
-         width="24"
-         height="24"
-         viewBox="0 0 24 24"
-         fill="none"
-         stroke="currentColor"
-         stroke-width="1.8"
-         stroke-linecap="round"
-         stroke-linejoin="round"
-         aria-hidden="true">
-
-        <rect x="8" y="3" width="8" height="4" rx="1" />
-        <path d="M16 5h2a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2" />
-        <path d="M9 14l2 2 4-4" />
-
-    </svg>
-
-    <span>Company Applications</span>
-
-</a>
+                    <a class="mh-admin-nav-item" asp-area="" asp-controller="Admin" asp-action="CompanyApplications"
+                       aria-current="@(isCompanyApplications ? "page" : isApplicationDetails ? "location" : null)">
+                        <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#inbox")"></use></svg>
+                        <span>Company applications</span>
+                        @if (pendingCount is int count && count > 0)
+                        {
+                            <span class="mh-admin-nav-count" aria-label="@count pending">@count</span>
+                        }
+                    </a>
 
                 </nav>
 
@@ -197,6 +178,7 @@
                             data-bs-toggle="offcanvas"
                             data-bs-target="#mh-admin-sidebar"
                             aria-controls="mh-admin-sidebar"
+                            aria-expanded="false"
                             aria-label="Open sidebar">
 
                         <svg class="mh-admin-icon"
@@ -211,37 +193,27 @@
 
                     <!-- Breadcrumb -->
 
-                    <nav class="mh-admin-breadcrumb"
-                         aria-label="Breadcrumb">
-
+                    <nav class="mh-admin-breadcrumb" aria-label="Breadcrumb">
                         <ol>
-
-                            <li>
-                                @if (isOverview)
-                                {
-                                    <span>Administration</span>
-                                }
-                                else
-                                {
-                                    <a asp-area=""
-                                       asp-controller="Admin"
-                                       asp-action="Index">
-
-                                        Administration
-
-                                    </a>
-                                }
+                            <li data-breadcrumb-parent>
+                                <a asp-area="" asp-controller="Admin" asp-action="Index">Workspace</a>
                             </li>
-
-                            <li class="mh-admin-breadcrumb-current"
-                                aria-current="page">
-
-                                @pageTitle
-
+                            <li data-breadcrumb-parent aria-hidden="true">
+                                <svg class="mh-admin-icon mh-admin-breadcrumb-separator"><use href="@($"{icons}#chevron")"></use></svg>
                             </li>
-
+                            @if (isApplicationDetails)
+                            {
+                                <li>
+                                    <a asp-area="" asp-controller="Admin" asp-action="CompanyApplications">Company applications</a>
+                                </li>
+                                <li aria-hidden="true">
+                                    <svg class="mh-admin-icon mh-admin-breadcrumb-separator"><use href="@($"{icons}#chevron")"></use></svg>
+                                </li>
+                            }
+                            <li class="mh-admin-breadcrumb-current" aria-current="page">
+                                @(isApplicationDetails ? $"#{applicationNumber}" : pageTitle)
+                            </li>
                         </ol>
-
                     </nav>
 
                     <!-- Admin Account -->
@@ -251,7 +223,7 @@
                         <details class="mh-admin-account"
                                  data-admin-account>
 
-                            <summary class="mh-admin-account-toggle">
+                            <summary class="mh-admin-account-toggle" aria-label="Admin account">
 
                                 <span class="mh-admin-avatar">
 

@@ -175,5 +175,41 @@
                 File.Delete(fullPath);
             }
         }
+
+
+
+        public string? GetFilePath(string fileName)
+        {
+            if (string.IsNullOrWhiteSpace(fileName) ||
+                Path.GetFileName(fileName) != fileName)
+            {
+                return null;
+            }
+
+            string extension = Path.GetExtension(fileName)
+                .ToLowerInvariant();
+
+            if (!AllowedExtensions.Contains(extension))
+            {
+                return null;
+            }
+
+            string nameWithoutExtension =
+                Path.GetFileNameWithoutExtension(fileName);
+
+            if (!Guid.TryParseExact(nameWithoutExtension, "N", out _))
+            {
+                return null;
+            }
+
+            string fullPath = Path.Combine(_folderPath, fileName);
+
+            if (!File.Exists(fullPath))
+            {
+                return null;
+            }
+
+            return fullPath;
+        }
     }
 }
