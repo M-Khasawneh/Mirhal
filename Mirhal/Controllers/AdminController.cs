@@ -1,5 +1,6 @@
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Mirhal.Data;
@@ -18,11 +19,20 @@ namespace Mirhal.Controllers
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly FileUploadService _fileUploadService;
-        public AdminController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, FileUploadService fileUploadService)
+        private readonly IEmailSender _emailSender;
+        private readonly ILogger<AdminController> _logger;
+
+        public AdminController(ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            FileUploadService fileUploadService,
+            IEmailSender emailSender,
+            ILogger<AdminController> logger)
         {
             _context = context;
             _userManager = userManager;
             _fileUploadService = fileUploadService;
+            _emailSender = emailSender;
+            _logger = logger;
         }
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -121,7 +131,155 @@ namespace Mirhal.Controllers
             return PhysicalFile(filePath, contentType);
 
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ApproveCompany(int id)
+        {
+            // هون انا جبت معلومات اليوزر عشان بس ابعثله نتيجه القبول يكون اسمه موجود
+            var approveCompany = await _context.Companies
+                .Include(a => a.User)
+                .FirstOrDefaultAsync(a => a.CompanyId == id &&
+                a.Status == CompanyApprovalStatus.Pending);
 
+            if (approveCompany == null)
+            {
+                return NotFound();
+            }
+
+            var adminId = _userManager.GetUserId(User);
+            if (string.IsNullOrWhiteSpace(adminId))
+            {
+                return Forbid();
+            }
+            var auditLog = new AuditLog()
+            {
+                AdminId = adminId,
+                Action = "ApproveCompany",
+                EntityName = nameof(Company),
+                EntityId = approveCompany.CompanyId.ToString(),
+                OldValue = approveCompany.Status.ToString(),
+                NewValue = CompanyApprovalStatus.Approved.ToString(),
+
+            };
+
+            _context.AuditLogs.Add(auditLog);
+
+            approveCompany.Status = CompanyApprovalStatus.Approved;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] = "This application has already been processed or is no longer available.";
+                return RedirectToAction("CompanyApplications", "Admin");
+
+            }
+            // مرحله ارسال ايميل القبول الى المستخدم 
+            try
+            {
+                if (string.IsNullOrWhiteSpace(approveCompany.User.Email))
+                {
+                    throw new InvalidOperationException("The company owner does not have an email address.");
+                }
+                var emailBody = EmailTemplates.CompanyApprovedEmail(approveCompany.User.FullName, approveCompany.CompanyName);
+                await _emailSender.SendEmailAsync(approveCompany.User.Email, "Company Application Approved | Mirhal", emailBody);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send approval email for company {CompanyId}.", approveCompany.CompanyId);
+
+                TempData["ErrorMessage"] = "The company has been approved, but the notification email could not be sent.";
+
+                return RedirectToAction("CompanyApplications", "Admin");
+            }
+            TempData["SuccessMessage"] = "The company application has been approved successfully.";
+
+            return RedirectToAction("CompanyApplications", "Admin");
+
+        }
+
+
+
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RejectCompany(int id, string? reason)
+        {
+
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] = "A rejection reason is required.";
+                return RedirectToAction("CompanyApplicationDetails", new { id });
+            }
+            reason = reason.Trim();
+            if (reason.Length > 1000)
+            {
+                TempData["ErrorMessage"] = "The rejection reason cannot exceed 1000 characters.";
+                return RedirectToAction("CompanyApplicationDetails", new { id });
+
+            }
+            var rejectCompany = await _context.Companies
+                .Include(a => a.User)
+               .FirstOrDefaultAsync(a => a.CompanyId == id &&
+               a.Status == CompanyApprovalStatus.Pending);
+            if (rejectCompany == null)
+            {
+                return NotFound();
+            }
+            var adminId = _userManager.GetUserId(User);
+            if (string.IsNullOrWhiteSpace(adminId))
+            {
+                return Forbid();
+            }
+            var auditLog = new AuditLog()
+            {
+                AdminId = adminId,
+                Action = "RejectCompany",
+                EntityName = nameof(Company),
+                EntityId = rejectCompany.CompanyId.ToString(),
+                OldValue = rejectCompany.Status.ToString(),
+                NewValue = CompanyApprovalStatus.Rejected.ToString(),
+                Reason = reason
+
+            };
+            _context.AuditLogs.Add(auditLog);
+
+            rejectCompany.Status = CompanyApprovalStatus.Rejected;
+            try
+            {
+
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] = "This application has already been processed or is no longer available.";
+                return RedirectToAction("CompanyApplications", "Admin");
+
+            }
+
+            try
+            {
+                if (string.IsNullOrWhiteSpace(rejectCompany.User.Email))
+                {
+                    throw new InvalidOperationException("The company owner does not have an email address.");
+                }
+                var emailBody = EmailTemplates.CompanyRejectedEmail(rejectCompany.User.FullName, rejectCompany.CompanyName, reason);
+                await _emailSender.SendEmailAsync(rejectCompany.User.Email, "Company Application Rejected | Mirhal", emailBody);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send rejection email for company {CompanyId}.", rejectCompany.CompanyId);
+                TempData["ErrorMessage"] = "The company has been rejected , but the notification email could not be sent.";
+
+                return RedirectToAction("CompanyApplications", "Admin");
+            }
+            TempData["SuccessMessage"] = "The company application has been rejected successfully.";
+
+            return RedirectToAction("CompanyApplications", "Admin");
+        }
 
     }
 }

@@ -436,3 +436,220 @@
         padding: .85rem;
     }
 }
+/* ================================
+   Reject Application Modal
+================================ */
+
+.mh-reject-modal .modal-dialog {
+    max-width: 540px;
+}
+
+.mh-reject-modal .modal-content {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(17, 34, 57, 0.20);
+    overflow: hidden;
+}
+
+.mh-reject-header {
+    padding: 28px 28px 0;
+}
+
+.mh-reject-header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.mh-reject-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    background: #fef2f2;
+    color: #b42318;
+    border: 1px solid #fee2e2;
+}
+
+.mh-reject-eyebrow {
+    display: block;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.mh-reject-header h2 {
+    color: #172b45;
+    font-size: 25px;
+    font-weight: 700;
+    letter-spacing: -0.7px;
+    margin: 0 0 10px;
+}
+
+.mh-reject-header p {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.mh-reject-body {
+    padding: 24px 28px;
+}
+
+    .mh-reject-body label {
+        display: block;
+        color: #172b45;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 9px;
+    }
+
+        .mh-reject-body label span {
+            color: #b42318;
+        }
+
+    .mh-reject-body textarea {
+        min-height: 132px;
+        padding: 13px 15px;
+        border: 1px solid #d5dce6;
+        border-radius: 10px;
+        background: #fcfdff;
+        color: #172b45;
+        font-size: 14px;
+        line-height: 1.6;
+        resize: vertical;
+        transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+        .mh-reject-body textarea::placeholder {
+            color: #94a3b8;
+        }
+
+        .mh-reject-body textarea:focus {
+            background: #ffffff;
+            border-color: #bd9a62;
+            box-shadow: 0 0 0 3px rgba(189, 154, 98, 0.13);
+            outline: none;
+        }
+
+.mh-reject-field-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 9px;
+}
+
+.mh-reject-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    margin-top: 24px;
+    padding: 14px;
+    background: #fff9ef;
+    border: 1px solid #f0e3cb;
+    border-radius: 10px;
+    color: #92621f;
+}
+
+    .mh-reject-notice svg {
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .mh-reject-notice strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .mh-reject-notice p {
+        font-size: 12px;
+        line-height: 1.65;
+        margin: 0;
+    }
+
+.mh-reject-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 28px;
+    border-top: 1px solid #e8edf3;
+    background: #f8fafc;
+}
+
+.mh-reject-cancel,
+.mh-reject-confirm {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.mh-reject-cancel {
+    background: #ffffff;
+    border: 1px solid #d5dce6;
+    color: #334155;
+}
+
+    .mh-reject-cancel:hover {
+        background: #edf1f5;
+    }
+
+.mh-reject-confirm {
+    background: #b42318;
+    border: 1px solid #b42318;
+    color: #ffffff;
+}
+
+    .mh-reject-confirm:hover:not(:disabled) {
+        background: #912018;
+        border-color: #912018;
+    }
+
+    .mh-reject-confirm:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .mh-reject-cancel:focus-visible,
+    .mh-reject-confirm:focus-visible {
+        outline: 3px solid #bd9a62;
+        outline-offset: 3px;
+    }
+
+@media (max-width: 576px) {
+
+    .mh-reject-header {
+        padding: 22px 20px 0;
+    }
+
+    .mh-reject-body {
+        padding: 20px;
+    }
+
+    .mh-reject-footer {
+        padding: 16px 20px;
+    }
+
+        .mh-reject-footer button {
+            flex: 1;
+        }
+}

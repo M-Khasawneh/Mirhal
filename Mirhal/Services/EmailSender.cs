@@ -1,7 +1,7 @@
-﻿using MimeKit;
+﻿using MailKit;
 using MailKit.Net.Smtp;
 using Microsoft.AspNetCore.Identity.UI.Services;
-using MailKit;
+using MimeKit;
 namespace Mirhal.Services
 {
     public class EmailSender : IEmailSender
@@ -21,15 +21,15 @@ namespace Mirhal.Services
             var message = new MimeMessage();
             message.From.Add(MailboxAddress.Parse(username));
             message.To.Add(MailboxAddress.Parse(email));
-            message.Subject=subject;
+            message.Subject = subject;
             message.Body = new TextPart("html")
             {
                 Text = htmlMessage
             };
 
-            var clint = new SmtpClient();
-           await  clint.ConnectAsync(host, port, MailKit.Security.SecureSocketOptions.StartTls);
-           await clint.AuthenticateAsync(username, password);
+            using var clint = new SmtpClient();
+            await clint.ConnectAsync(host, port, MailKit.Security.SecureSocketOptions.StartTls);
+            await clint.AuthenticateAsync(username, password);
             await clint.SendAsync(message);
             await clint.DisconnectAsync(true);
 

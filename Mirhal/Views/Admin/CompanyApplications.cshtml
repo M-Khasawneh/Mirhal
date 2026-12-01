@@ -21,6 +21,12 @@
         @TempData["ErrorMessage"]
     </div>
 }
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+    </div>
+}
 <section class="mh-application-surface" aria-labelledby="mh-application-list-title" data-application-queue>
     <div class="mh-application-toolbar">
         <div class="mh-application-toolbar-title">

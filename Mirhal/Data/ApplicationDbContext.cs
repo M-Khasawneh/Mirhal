@@ -28,6 +28,7 @@ namespace Mirhal.Data
         public DbSet<Commission> Commissions { get; set; } = null!;
         public DbSet<Notification> Notifications { get; set; } = null!;
         public DbSet<PlatformSettings> PlatformSettings { get; set; } = null!;
+        public DbSet<AuditLog> AuditLogs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -65,7 +66,7 @@ namespace Mirhal.Data
 
                 entity.Property(c => c.Address)
                     .HasMaxLength(250);
-                   
+
 
                 entity.Property(c => c.City)
                     .HasMaxLength(50)
@@ -390,7 +391,7 @@ namespace Mirhal.Data
                     .HasForeignKey<Commission>(c => c.BookingId)
                     .OnDelete(DeleteBehavior.Restrict);
 
-                
+
             });
 
             // =========================
@@ -441,6 +442,34 @@ namespace Mirhal.Data
                         "CK_PlatformSettings_CommissionPercentage",
                         "[CommissionPercentage] BETWEEN 0 AND 100");
                 });
+            });
+            builder.Entity<AuditLog>(entity =>
+            {
+                entity
+                .Property(a => a.Action)
+                .HasMaxLength(100);
+
+                entity
+                .Property(a => a.EntityName)
+                .HasMaxLength(100);
+                entity
+                .Property(a => a.EntityId)
+                .HasMaxLength(450);
+                entity
+                .Property(a => a.OldValue)
+                .HasMaxLength(500);
+                entity
+                .Property(a => a.NewValue)
+                .HasMaxLength(500);
+                entity
+                .Property(a => a.Reason)
+                .HasMaxLength(1000);
+
+                entity
+                .HasOne(a => a.Admin)
+                .WithMany()
+                .HasForeignKey(a => a.AdminId)
+                .OnDelete(DeleteBehavior.Restrict);
             });
         }
     }
