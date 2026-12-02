@@ -4,6 +4,10 @@
     var isAdmin = string.Equals(ViewContext.RouteData.Values["controller"] as string, "Admin", StringComparison.OrdinalIgnoreCase);
     var isOverview = isAdmin && string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
     var isCompanyApplications = isAdmin && string.Equals(action, "CompanyApplications", StringComparison.OrdinalIgnoreCase);
+    var isCompanies = string.Equals(
+    ViewContext.RouteData.Values["action"]?.ToString(),
+    "Companies",
+    StringComparison.OrdinalIgnoreCase);
     var applicationNumber = ViewData["ApplicationNumber"] as int?;
     var isApplicationDetails = isAdmin && applicationNumber.HasValue;
     var pendingCount = ViewData["PendingCompanyCount"] as int?;
@@ -155,7 +159,19 @@
                         }
                     </a>
 
-                </nav>
+                    <a class="mh-admin-nav-item"
+                            asp-area=""
+                            asp-controller="Admin"
+                            asp-action="Companies"
+                            aria-current="@(isCompanies ? "page" : null)">
+
+                             <svg class="mh-admin-icon" aria-hidden="true">
+                              <use href="@($"{icons}#companies")"></use>
+                             </svg>
+
+                             <span>Companies</span>
+                    </a>
+             </nav>
 
             </div>
 
