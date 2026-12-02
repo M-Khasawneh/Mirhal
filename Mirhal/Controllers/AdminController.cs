@@ -300,5 +300,118 @@ namespace Mirhal.Controllers
 
             return View(companies);
         }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ReactivateCompany(int id)
+        {
+            var reactivateCompany = await _context.Companies
+                .FirstOrDefaultAsync(r => r.CompanyId == id &&
+                r.IsSuspended == true &&
+                r.Status == CompanyApprovalStatus.Approved);
+
+            if (reactivateCompany == null)
+            {
+                TempData["ErrorMessage"] = "The company does not exist or is not eligible for reactivation.";
+
+                return RedirectToAction("Companies", "Admin");
+            }
+            var adminId = _userManager.GetUserId(User);
+            if (string.IsNullOrWhiteSpace(adminId))
+            {
+                return Forbid();
+            }
+            var auditLog = new AuditLog()
+            {
+                AdminId = adminId,
+                Action = "ReactivateCompany",
+                EntityName = nameof(Company),
+                EntityId = reactivateCompany.CompanyId.ToString(),
+                OldValue = reactivateCompany.IsSuspended.ToString(),
+                NewValue = false.ToString(),
+            };
+            _context.AuditLogs.Add(auditLog);
+            reactivateCompany.IsSuspended = false;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] = "The company status has already been changed.";
+
+                return RedirectToAction("Companies", "Admin");
+
+            }
+            TempData["SuccessMessage"] = "The company has been reactivated successfully.";
+
+            return RedirectToAction("Companies", "Admin");
+
+        }
+
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SuspendCompany(int id, string? reason)
+        {
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] = "A suspension reason is required.";
+                return RedirectToAction("Companies", "Admin");
+            }
+            reason = reason.Trim();
+            if (reason.Length > 1000)
+            {
+                TempData["ErrorMessage"] = "The suspension reason cannot exceed 1000 characters.";
+                return RedirectToAction("Companies", "Admin");
+
+            }
+            var suspendCompany = await _context.Companies
+                .FirstOrDefaultAsync(s => s.CompanyId == id &&
+            s.IsSuspended == false &&
+            s.Status == CompanyApprovalStatus.Approved);
+
+            if (suspendCompany == null)
+            {
+                TempData["ErrorMessage"] = "The company does not exist or is not eligible for suspension.";
+
+                return RedirectToAction("Companies", "Admin");
+            }
+            var adminId = _userManager.GetUserId(User);
+            if (string.IsNullOrWhiteSpace(adminId))
+            {
+                return Forbid();
+            }
+            var auditLog = new AuditLog()
+            {
+                AdminId = adminId,
+                Action = "SuspendCompany",
+                EntityName = nameof(Company),
+                EntityId = suspendCompany.CompanyId.ToString(),
+                OldValue = suspendCompany.IsSuspended.ToString(),
+                NewValue = true.ToString(),
+                Reason = reason,
+            };
+            _context.AuditLogs.Add(auditLog);
+            suspendCompany.IsSuspended = true;
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                TempData["ErrorMessage"] = "The company status has already been changed.";
+
+                return RedirectToAction("Companies", "Admin");
+
+            }
+            TempData["SuccessMessage"] = "The company has been suspended successfully.";
+
+            return RedirectToAction("Companies", "Admin");
+
+        }
     }
 }

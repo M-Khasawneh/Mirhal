@@ -13,7 +13,11 @@ namespace Mirhal.Models.Entities
         public string City { get; set; } = null!;
         public decimal? DepositPercentage { get; set; }
         public string? LogoPath { get; set; }
+
+
+        [ConcurrencyCheck]
         public bool IsSuspended { get; set; } = false;
+
 
         [ConcurrencyCheck]
         public CompanyApprovalStatus Status { get; set; }

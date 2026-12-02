@@ -1,6 +1,5 @@
 ﻿@model IEnumerable<Mirhal.ViewModels.ApprovedCompanyViewModel>
-@using Mirhal.Models.Enums
-
+    
 @section Styles {
     <link rel="stylesheet" href="~/css/companies.css" asp-append-version="true" />
 }
@@ -10,6 +9,19 @@
       <h2>Companies</h2>
        <p>Manage active and suspended companies.</p>
     </div>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-warning" role="alert">
+        @TempData["ErrorMessage"]
+        </div>
+    }
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success" role="alert">
+        @TempData["SuccessMessage"]
+        </div>
+    }
+
     @if (!Model.Any())
 {
     <div class="companies-empty-state">
@@ -52,6 +64,7 @@ else
                     <th>Phone Number</th>
                     <th>Governorate</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
 
@@ -85,7 +98,29 @@ else
                                      </span>
                                 }
                         </td>
-
+                        <td>
+                                @if (company.IsSuspended)
+                                {
+                                    
+                                    <button type="button"
+                                        class="reactivate-btn"
+                                        data-company-id="@company.CompanyId"
+                                        data-company-name="@company.CompanyName"
+                                        onclick="openReactivateModal(this)">
+                                        Reactivate
+                                     </button>
+                                }
+                                else
+                                {
+                                    <button type="button"
+                                        class="suspend-btn"
+                                        data-company-id="@company.CompanyId"
+                                        data-company-name="@company.CompanyName"
+                                        onclick="openSuspendModal(this)">
+                                        Suspend
+                                   </button>
+                                }
+                            </td>
                     </tr>
                 }
             </tbody>
@@ -97,3 +132,177 @@ else
     
 
 </div>
+
+@* ReactivateCompany *@
+
+<dialog id="reactivateModal" class="reactivate-modal"
+        aria-labelledby="reactivateTitle">
+
+    <div class="modal-header">
+
+        <div class="modal-icon">
+            <svg width="26" height="26"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <rect x="3" y="3" width="12" height="18" rx="1"/>
+                <path d="M15 9h6v12H3
+                         M7 7h4
+                         M7 11h4
+                         M7 15h4
+                         M9 21v-3
+                         M18 13v1
+                         M18 17v1"/>
+            </svg>
+        </div>
+
+        <button type="button"
+                class="modal-close"
+                aria-label="Close"
+                onclick="closeReactivateModal()">
+            &times;
+        </button>
+
+    </div>
+
+    <h2 id="reactivateTitle">Reactivate Company</h2>
+
+    <p class="modal-message">
+        Are you sure you want to reactivate
+        <strong id="reactivateCompanyName"></strong>?
+    </p>
+
+    <p class="modal-description">
+        The company will return to active status
+        and resume its operations on Mirhal.
+    </p>
+
+    <form asp-controller="Admin"
+          asp-action="ReactivateCompany"
+          method="post">
+
+        <input type="hidden"
+               name="id"
+               id="reactivateCompanyId" />
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="modal-cancel-btn"
+                    onclick="closeReactivateModal()">
+                Cancel
+            </button>
+
+            <button type="submit"
+                    class="modal-confirm-btn">
+                Reactivate Company
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+@* SuspendCompany *@
+
+<dialog id="suspendModal"
+        class="suspend-modal"
+        aria-labelledby="suspendTitle">
+
+    <div class="modal-header">
+
+        <div class="suspend-modal-icon">
+            <svg width="26"
+                 height="26"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M5.6 5.6l12.8 12.8"/>
+
+            </svg>
+        </div>
+
+        <button type="button"
+                class="modal-close"
+                aria-label="Close"
+                onclick="closeSuspendModal()">
+            &times;
+        </button>
+
+    </div>
+
+    <h2 id="suspendTitle">Suspend Company</h2>
+
+    <p class="modal-message">
+        Are you sure you want to suspend
+        <strong id="suspendCompanyName"></strong>?
+    </p>
+
+    <p class="modal-description">
+        The company's business activities will be
+        restricted until its account is reactivated.
+    </p>
+
+    <form asp-controller="Admin"
+          asp-action="SuspendCompany"
+          method="post">
+
+        <input type="hidden"
+               name="id"
+               id="suspendCompanyId" />
+
+        <div class="suspension-reason-group">
+
+            <label for="suspensionReason">
+                Suspension Reason <span>*</span>
+            </label>
+
+            <textarea id="suspensionReason"
+                      name="reason"
+                      placeholder="Enter the reason for suspension..."
+                      maxlength="1000"
+                      rows="4"
+                      required></textarea>
+
+            <div class="character-counter">
+                <span id="reasonCounter">0</span> / 1000
+            </div>
+
+        </div>
+
+        <div class="modal-actions">
+
+            <button type="button"
+                    class="modal-cancel-btn"
+                    onclick="closeSuspendModal()">
+                Cancel
+            </button>
+
+            <button type="submit"
+        class="suspend-confirm-btn"
+        id="suspendConfirmBtn"
+        disabled>
+    Confirm Suspension
+</button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+          @section Scripts {
+    <script src="~/js/companies.js"
+            asp-append-version="true"></script>
+}

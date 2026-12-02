@@ -122,24 +122,263 @@
 .companies-table td:nth-child(6) {
     text-align: center;
 }
-/* .review-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+/* Reactivate Button */
+
+.reactivate-btn {
     padding: 8px 14px;
-    background-color: #eff6ff;
-    color: #2563eb;
-    border: 1px solid #bfdbfe;
+    background-color: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #bbf7d0;
     border-radius: 6px;
     font-size: 13px;
     font-weight: 600;
-    text-decoration: none;
+    cursor: pointer;
     transition: all 0.2s ease;
 }
 
-.review-btn:hover {
-    background-color: #2563eb;
-    border-color: #2563eb;
+    .reactivate-btn:hover {
+        background-color: #15803d;
+        border-color: #15803d;
+        color: #ffffff;
+    }
+
+/* Modal */
+
+.reactivate-modal {
+    width: 460px;
+    max-width: calc(100% - 32px);
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.15);
+    box-sizing: border-box;
+}
+
+    .reactivate-modal::backdrop {
+        background-color: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(3px);
+    }
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: #64748b;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.reactivate-modal h2 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 16px;
+}
+
+.modal-message {
+    font-size: 14px;
+    color: #334155;
+    line-height: 1.7;
+    margin: 0 0 12px;
+}
+
+.modal-description {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.7;
+    margin: 0;
+}
+
+/* Modal Actions */
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid #e2e8f0;
+}
+
+.modal-cancel-btn,
+.modal-confirm-btn {
+    padding: 11px 18px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.modal-cancel-btn {
+    background-color: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+}
+
+    .modal-cancel-btn:hover {
+        background-color: #f1f5f9;
+    }
+
+.modal-confirm-btn {
+    background-color: #15803d;
     color: #ffffff;
-} */
+    border: 1px solid #15803d;
+}
+
+    .modal-confirm-btn:hover {
+        background-color: #166534;
+    }
+
+
+
+/* Suspend Button */
+
+.suspend-btn {
+    padding: 8px 14px;
+    background-color: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .suspend-btn:hover {
+        background-color: #b91c1c;
+        border-color: #b91c1c;
+        color: #ffffff;
+    }
+
+/* Suspend Modal */
+
+.suspend-modal {
+    width: 480px;
+    max-width: calc(100% - 32px);
+    padding: 28px;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    background-color: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.15);
+    box-sizing: border-box;
+}
+
+    .suspend-modal::backdrop {
+        background-color: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(3px);
+    }
+
+    .suspend-modal h2 {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0 0 16px;
+    }
+
+.suspend-modal-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+
+/* Suspension Reason */
+
+.suspension-reason-group {
+    margin-top: 24px;
+}
+
+    .suspension-reason-group label {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+        .suspension-reason-group label span {
+            color: #dc2626;
+        }
+
+    .suspension-reason-group textarea {
+        width: 100%;
+        min-height: 110px;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #1e293b;
+        resize: vertical;
+        outline: none;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+    }
+
+        .suspension-reason-group textarea:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px #fee2e2;
+        }
+
+        .suspension-reason-group textarea::placeholder {
+            color: #94a3b8;
+        }
+
+.character-counter {
+    margin-top: 6px;
+    text-align: right;
+    font-size: 12px;
+    color: #64748b;
+}
+
+/* Confirm Button */
+
+.suspend-confirm-btn {
+    padding: 11px 18px;
+    border: 1px solid #b91c1c;
+    border-radius: 7px;
+    background-color: #b91c1c;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+    .suspend-confirm-btn:hover {
+        background-color: #991b1b;
+        border-color: #991b1b;
+    }
+    .suspend-confirm-btn:disabled,
+    .suspend-confirm-btn:disabled:hover {
+        background-color: #e2e8f0;
+        border-color: #cbd5e1;
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
