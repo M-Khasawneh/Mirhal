@@ -1,0 +1,99 @@
+﻿@model IEnumerable<Mirhal.ViewModels.ApprovedCompanyViewModel>
+@using Mirhal.Models.Enums
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/companies.css" asp-append-version="true" />
+}
+
+<div class="companies-container">
+    <div class="table-header">
+      <h2>Companies</h2>
+       <p>Manage active and suspended companies.</p>
+    </div>
+    @if (!Model.Any())
+{
+    <div class="companies-empty-state">
+
+        <svg width="48" height="48"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <rect x="3" y="3" width="12" height="18" rx="1"/>
+            <path d="M15 9h6v12H3
+                     M7 7h4
+                     M7 11h4
+                     M7 15h4
+                     M9 21v-3
+                     M18 13v1
+                     M18 17v1"/>
+        </svg>
+            <h3>No companies available</h3>
+             <p>Approved companies will appear here.</p>
+    </div>
+}
+else
+{
+    
+
+    <div class="table-wrapper">
+
+        <table class="companies-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Company Name</th>
+                    <th>Owner Name</th>
+                    <th>Phone Number</th>
+                    <th>Governorate</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var company in Model)
+                {
+                    <tr>
+                        <td>#@company.CompanyId</td>
+
+                        <td class="company-name">
+                            @company.CompanyName
+                        </td>
+
+                        <td>@company.OwnerName</td>
+
+                        <td>@company.CompanyPhone</td>
+
+                        <td>@company.City</td>
+
+                        <td>
+                            @if (company.IsSuspended)
+                              {
+                                    <span class="company-status suspended">
+                                         Suspended
+                                     </span>
+                               }
+                              else
+                               {
+                                    <span class="company-status active">
+                                           Active
+                                     </span>
+                                }
+                        </td>
+
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+}
+    
+
+</div>

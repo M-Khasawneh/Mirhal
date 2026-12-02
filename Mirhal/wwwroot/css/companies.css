@@ -1,0 +1,145 @@
+﻿.companies-container {
+    padding: 24px;
+}
+
+.table-header {
+    margin-bottom: 24px;
+}
+
+    .table-header h2 {
+        font-size: 24px;
+        font-weight: 600;
+        color: #0f172a;
+        margin-bottom: 6px;
+    }
+
+    .table-header p {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background-color: #ffffff;
+}
+
+.companies-table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+    .companies-table thead {
+        background-color: #f8fafc;
+    }
+
+    .companies-table th,
+    .companies-table td {
+        padding: 16px 20px;
+        text-align: left;
+        vertical-align: middle;
+    }
+
+    .companies-table th {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .companies-table td {
+        font-size: 14px;
+        color: #334155;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .companies-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .companies-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+.company-name {
+    font-weight: 600;
+}
+
+
+
+.company-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+.companies-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+    padding: 40px 20px;
+    background-color: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    text-align: center;
+}
+
+    .companies-empty-state svg {
+        color: #94a3b8;
+        margin-bottom: 16px;
+    }
+
+    .companies-empty-state h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0 0 8px;
+    }
+
+    .companies-empty-state p {
+        font-size: 14px;
+        color: #64748b;
+        margin: 0;
+    }
+
+.company-status.suspended {
+    background-color: #fef2f2;
+    color: #b91c1c;
+}
+.company-status.active {
+    background-color: #f0fdf4;
+    color: #15803d;
+}
+.companies-table th:nth-child(6),
+.companies-table td:nth-child(6) {
+    text-align: center;
+}
+/* .review-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background-color: #eff6ff;
+    color: #2563eb;
+    border: 1px solid #bfdbfe;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.review-btn:hover {
+    background-color: #2563eb;
+    border-color: #2563eb;
+    color: #ffffff;
+} */

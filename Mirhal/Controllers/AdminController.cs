@@ -280,6 +280,25 @@ namespace Mirhal.Controllers
 
             return RedirectToAction("CompanyApplications", "Admin");
         }
+        [HttpGet]
+        public async Task<IActionResult> Companies()
+        {
+            var companies = await _context.Companies
+                .AsNoTracking()
+                .Where(a => a.Status == CompanyApprovalStatus.Approved)
+                .OrderBy(a => a.CompanyId)
+                .Select(c => new ApprovedCompanyViewModel
+                {
+                    CompanyId = c.CompanyId,
+                    CompanyName = c.CompanyName,
+                    City = c.City,
+                    CompanyPhone = c.CompanyPhone,
+                    IsSuspended = c.IsSuspended,
+                    OwnerName = c.User.FullName
+                })
+                .ToListAsync();
 
+            return View(companies);
+        }
     }
 }
