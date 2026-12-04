@@ -580,5 +580,272 @@
 </body>
 </html>";
         }
+        public static string CompanyReactivatedEmail(
+       string ownerName,
+       string companyName
+       )
+        {
+            ownerName = System.Net.WebUtility.HtmlEncode(ownerName);
+            companyName = System.Net.WebUtility.HtmlEncode(companyName);
+
+            var year = DateTime.UtcNow.Year;
+
+            return $"""
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+
+        <body style="margin:0; padding:30px 15px; background-color:#f1f5f9;
+                     font-family:Arial,sans-serif; color:#334155;">
+
+            <div style="max-width:600px; margin:0 auto; background-color:#ffffff;
+                        border:1px solid #e2e8f0; border-radius:12px;">
+
+                <!-- Header -->
+                <div style="padding:30px; text-align:center;
+                            border-bottom:1px solid #e2e8f0;">
+
+                    <h1 style="margin:0; color:#0f172a;
+                               font-size:28px; letter-spacing:4px;">
+                        MIRHAL
+                    </h1>
+
+                </div>
+
+                <!-- Content -->
+                <div style="padding:36px 30px;">
+
+                    <div style="text-align:center; margin-bottom:30px;">
+
+                        <span style="display:inline-block; padding:8px 16px;
+                                     background-color:#f0fdf4; color:#15803d;
+                                     border-radius:6px; font-size:13px;
+                                     font-weight:bold;">
+                            ACCOUNT REACTIVATED
+                        </span>
+
+                        <h2 style="font-size:24px; color:#0f172a;
+                                   margin:20px 0 0;">
+                            Company Account Reactivated
+                        </h2>
+
+                    </div>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        Dear <strong>{ownerName}</strong>,
+                    </p>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        We are pleased to inform you that the company account
+                        associated with <strong>{companyName}</strong>
+                        on Mirhal has been successfully reactivated.
+                    </p>
+
+                    <!-- Account Status -->
+                    <div style="margin:24px 0; padding:20px;
+                                background-color:#f0fdf4;
+                                border-left:4px solid #15803d;
+                                border-radius:6px;">
+
+                        <p style="margin:0 0 8px; font-size:13px;
+                                  color:#166534;">
+                            Current Account Status
+                        </p>
+
+                        <h3 style="margin:0 0 10px; font-size:18px;
+                                   color:#15803d;">
+                            Active
+                        </h3>
+
+                        <p style="margin:0; font-size:14px;
+                                  line-height:1.8; color:#166534;">
+                            Your company's status has been changed to Active.
+                        </p>
+
+                    </div>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        The Mirhal administration team has reviewed
+                            your company's status and approved its reactivation.
+                    </p>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        Thank you for your cooperation and continued commitment
+                        to maintaining Mirhal's platform standards.
+                    </p>
+
+
+                    <p style="font-size:15px; line-height:1.8;
+                              margin-top:30px;">
+                        Kind regards,<br>
+                        <strong style="color:#0f172a;">
+                            Mirhal Administration
+                        </strong>
+                    </p>
+
+                </div>
+
+                <!-- Footer -->
+                <div style="padding:24px; text-align:center;
+                            background-color:#f8fafc;
+                            border-top:1px solid #e2e8f0;">
+
+                    <p style="margin:0 0 8px; font-size:12px; color:#64748b;">
+                        This is an automated notification from Mirhal.
+                    </p>
+
+                    <p style="margin:0; font-size:12px; color:#94a3b8;">
+                        &copy; {year} Mirhal. All rights reserved.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </body>
+        </html>
+        """;
+        }
+
+        public static string CompanySuspendedEmail(
+    string ownerName,
+    string companyName,
+    string suspensionReason)
+        {
+            ownerName = System.Net.WebUtility.HtmlEncode(ownerName);
+            companyName = System.Net.WebUtility.HtmlEncode(companyName);
+            suspensionReason = System.Net.WebUtility.HtmlEncode(suspensionReason);
+
+            var year = DateTime.UtcNow.Year;
+
+            return $"""
+        <!DOCTYPE html>
+        <html lang="en">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+
+        <body style="margin:0; padding:30px 15px; background-color:#f1f5f9;
+                     font-family:Arial,sans-serif; color:#334155;">
+
+            <div style="max-width:600px; margin:0 auto; background-color:#ffffff;
+                        border:1px solid #e2e8f0; border-radius:12px;">
+
+                <!-- Header -->
+                <div style="padding:30px; text-align:center;
+                            border-bottom:1px solid #e2e8f0;">
+
+                    <h1 style="margin:0; color:#0f172a;
+                               font-size:28px; letter-spacing:4px;">
+                        MIRHAL
+                    </h1>
+
+                </div>
+
+                <!-- Content -->
+                <div style="padding:36px 30px;">
+
+                    <div style="text-align:center; margin-bottom:30px;">
+
+                        <span style="display:inline-block; padding:8px 16px;
+                                     background-color:#fef2f2; color:#b91c1c;
+                                     border-radius:6px; font-size:13px;
+                                     font-weight:bold;">
+                            ACCOUNT SUSPENDED
+                        </span>
+
+                        <h2 style="font-size:24px; color:#0f172a;
+                                   margin:20px 0 0;">
+                            Company Account Suspended
+                        </h2>
+
+                    </div>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        Dear <strong>{ownerName}</strong>,
+                    </p>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        We are writing to inform you that the company account
+                        associated with <strong>{companyName}</strong>
+                        on Mirhal has been suspended following an
+                        administrative review.
+                    </p>
+
+                    <!-- Account Status -->
+                    <div style="margin:24px 0; padding:20px;
+                                background-color:#fef2f2;
+                                border-left:4px solid #b91c1c;
+                                border-radius:6px;">
+
+                        <p style="margin:0 0 8px; font-size:13px;
+                                  color:#991b1b;">
+                            Current Account Status
+                        </p>
+
+                        <h3 style="margin:0 0 16px; font-size:18px;
+                                   color:#b91c1c;">
+                            Suspended
+                        </h3>
+
+                        <div style="border-top:1px solid #fecaca;
+                                    padding-top:16px;">
+
+                            <h4 style="margin:0 0 8px;
+                                       font-size:14px; color:#991b1b;">
+                                Reason for Suspension
+                            </h4>
+
+                            <p style="margin:0; font-size:14px;
+                                      line-height:1.8; color:#7f1d1d;
+                                      overflow-wrap:anywhere;
+                                      white-space:pre-wrap;">{suspensionReason}</p>
+
+                        </div>
+
+                    </div>
+
+                    <p style="font-size:15px; line-height:1.8;">
+                        Your company will remain suspended until
+                        the Mirhal administration team approves
+                        its reactivation.
+                    </p>
+
+
+                    <p style="font-size:15px; line-height:1.8;
+                              margin-top:30px;">
+                        Kind regards,<br>
+                        <strong style="color:#0f172a;">
+                            Mirhal Administration
+                        </strong>
+                    </p>
+
+                </div>
+
+                <!-- Footer -->
+                <div style="padding:24px; text-align:center;
+                            background-color:#f8fafc;
+                            border-top:1px solid #e2e8f0;">
+
+                    <p style="margin:0 0 8px; font-size:12px; color:#64748b;">
+                        This is an automated notification from Mirhal.
+                    </p>
+
+                    <p style="margin:0; font-size:12px; color:#94a3b8;">
+                        &copy; {year} Mirhal. All rights reserved.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </body>
+        </html>
+        """;
+        }
     }
 }

@@ -308,6 +308,7 @@ namespace Mirhal.Controllers
         public async Task<IActionResult> ReactivateCompany(int id)
         {
             var reactivateCompany = await _context.Companies
+                .Include(r => r.User)
                 .FirstOrDefaultAsync(r => r.CompanyId == id &&
                 r.IsSuspended == true &&
                 r.Status == CompanyApprovalStatus.Approved);
@@ -345,6 +346,23 @@ namespace Mirhal.Controllers
                 return RedirectToAction("Companies", "Admin");
 
             }
+            try
+            {
+                if (string.IsNullOrWhiteSpace(reactivateCompany.User.Email))
+                {
+                    throw new InvalidOperationException("The company owner does not have an email address.");
+                }
+                var emailBody = EmailTemplates.CompanyReactivatedEmail(reactivateCompany.User.FullName, reactivateCompany.CompanyName);
+                await _emailSender.SendEmailAsync(reactivateCompany.User.Email, "Company Reactivated | Mirhal", emailBody);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send reactivated email for company {CompanyId}.", reactivateCompany.CompanyId);
+                TempData["ErrorMessage"] = "The company has been reactivated, but the notification email could not be sent.";
+
+                return RedirectToAction("Companies", "Admin");
+
+            }
             TempData["SuccessMessage"] = "The company has been reactivated successfully.";
 
             return RedirectToAction("Companies", "Admin");
@@ -370,6 +388,7 @@ namespace Mirhal.Controllers
 
             }
             var suspendCompany = await _context.Companies
+                .Include(s => s.User)
                 .FirstOrDefaultAsync(s => s.CompanyId == id &&
             s.IsSuspended == false &&
             s.Status == CompanyApprovalStatus.Approved);
@@ -405,6 +424,22 @@ namespace Mirhal.Controllers
             {
                 TempData["ErrorMessage"] = "The company status has already been changed.";
 
+                return RedirectToAction("Companies", "Admin");
+
+            }
+            try
+            {
+                if (string.IsNullOrWhiteSpace(suspendCompany.User.Email))
+                {
+                    throw new InvalidOperationException("The company owner does not have an email address.");
+                }
+                var emailBody = EmailTemplates.CompanySuspendedEmail(suspendCompany.User.FullName, suspendCompany.CompanyName, reason);
+                await _emailSender.SendEmailAsync(suspendCompany.User.Email, "Company Suspended | Mirhal", emailBody);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to send Suspended email for company {CompanyId}.", suspendCompany.CompanyId);
+                TempData["ErrorMessage"] = "The company has been suspended, but the notification email could not be sent.";
                 return RedirectToAction("Companies", "Admin");
 
             }
