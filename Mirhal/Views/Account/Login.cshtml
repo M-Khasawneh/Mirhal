@@ -1,252 +1,132 @@
 ﻿@model Mirhal.ViewModels.LoginViewModel
 @{
-    ViewData["Title"] = "Login";
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Log In";
+    ViewData["ArabicTitle"] = "تسجيل الدخول";
+    ViewData["Form"] = "login";
+    var returnUrl = Model?.ReturnUrl ?? Context.Request.Query["returnUrl"].FirstOrDefault();
 }
-
-
-
-<div class="mirhal-login">
-    <div class="login-shell">
-
-        <!-- Brand Panel -->
-        <aside class="login-brand">
-            <a asp-controller="Home" asp-action="Index"
-               class="brand-logo">MIRHAL<span>.</span></a>
-
-            <div class="brand-content">
-                <span class="brand-eyebrow">EXPLORE JORDAN WITH CONFIDENCE</span>
-                <h1>Your next journey starts here.</h1>
-                <p>
-                    Discover the freedom of the open road.
-                    Find the right car for every destination.
-                </p>
-                <div class="brand-line"></div>
-            </div>
-
-            <div class="brand-footer">
-                © @DateTime.UtcNow.Year Mirhal. All rights reserved.
-            </div>
-        </aside>
-
-        <!-- Login Panel -->
-        <main class="login-panel">
-            <div class="login-content">
-
-                <div class="mobile-brand">MIRHAL<span>.</span></div>
-
-                <div class="login-heading">
-                    <span class="login-eyebrow">WELCOME BACK</span>
-                    <h2>Sign in to your account</h2>
-                    <p>Enter your details to continue your journey.</p>
-                </div>
-
-                <!-- Registration / Confirmation Messages -->
-                @if (TempData["InfoMessage"] is string infoMessage)
-                {
-                    <div class="login-alert login-alert-info" role="status">
-                        <span>✉</span>
-                        <div>@infoMessage</div>
-                    </div>
-                }
-
-                @if (TempData["SuccessMessage"] is string successMessage)
-                {
-                    <div class="login-alert login-alert-success" role="status">
-                        <span>✓</span>
-                        <div>@successMessage</div>
-                    </div>
-                }
-                @if (TempData["ErrorMessage"] is string errorMessage)
-                {
-                    <div class="login-alert login-alert-error" role="alert">
-                              @errorMessage
-                     </div>
-                }
-
-                <form asp-controller="Account"
-                      asp-action="Login"
-                      method="post"
-                      class="login-form">
-
-                    <input type="hidden" asp-for="ReturnUrl" />
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger validation-summary"></div>
-
-                    <div class="form-group">
-                        <label asp-for="Email" class="form-label">
-                            Email address
-                        </label>
-
-                        <input asp-for="Email"
-                               class="form-control mirhal-input"
-                               type="email"
-                               placeholder="name@example.com"
-                               autocomplete="username" />
-
-                        <span asp-validation-for="Email"
-                              class="text-danger field-error"></span>
-                    </div>
-
-                    <div class="form-group">
-                        <div class="password-label-row">
-                            <label asp-for="Password" class="form-label">
-                                Password
-                            </label>
-                        </div>
-
-                        <div class="password-field">
-                            <input asp-for="Password"
-                                   class="form-control mirhal-input"
-                                   type="password"
-                                   placeholder="Enter your password"
-                                   autocomplete="current-password" />
-
-                            <button type="button"
-                                    class="password-toggle"
-                                    aria-label="Show password"
-                                    aria-pressed="false"
-                                    data-password-toggle>
-                                Show
-                            </button>
-                        </div>
-
-                        <span asp-validation-for="Password"
-                              class="text-danger field-error"></span>
-                    </div>
-
-                    <div class="login-options">
-                        <label class="remember-label">
-                            <input asp-for="RememberMe"
-                                   class="form-check-input" />
-                            <span>Remember me</span>
-                        </label>
-
-                        @* Add Forgot Password link when that page is ready. *@
-                    </div>
-
-                    <button type="submit" class="login-submit">
-                        Sign In
-                        <span aria-hidden="true">→</span>
-                    </button>
-                    <button type="submit"
-        id="resendConfirmationButton"
-        asp-controller="Account"
-        asp-action="ResendConfirmationEmail"
-        formnovalidate
-        data-cooldown-expires="@TempData["ResendCooldownExpiresAt"]"
-        class="btn btn-link w-100 mt-3">
-
-    Resend Confirmation Email
-
-</button>
-                </form>
-
-                <div class="login-divider">
-                    <span>NEW TO MIRHAL?</span>
-                </div>
-
-                <p class="register-link">
-                    Don't have an account?
-                    <a asp-controller="Account"
-                       asp-action="Register">
-                        Create an account
-                    </a>
-                </p>
-
-            </div>
-        </main>
-    </div>
-</div>
-
 @section Styles {
-    <link rel="stylesheet"
-          href="~/css/login.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/login.css" asp-append-version="true" />
 }
+
+@if (TempData["InfoMessage"] is string infoMessage)
+{
+    <div class="login-alert login-alert-info" role="status">
+        <div>@infoMessage</div>
+    </div>
+}
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="login-alert login-alert-success" role="status">
+        <div>@successMessage</div>
+    </div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="login-alert login-alert-error" role="alert">
+              @errorMessage
+     </div>
+}
+
+  <form id="login" asp-controller="Account" asp-action="Login" method="post" asp-antiforgery="true">
+   <input asp-for="ReturnUrl" type="hidden" value="@returnUrl" />
+   <div asp-validation-summary="ModelOnly" class="error-summary" role="alert"></div>
+   <div class="fields cols-1">
+      <div class="field email">
+       <label for="login-email" data-ar="البريد الإلكتروني">Email address</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-email"/></svg>
+         <input asp-for="Email" id="login-email" type="email" autocomplete="username" placeholder="name@example.com" data-placeholder="name@example.com" aria-describedby="login-email-message" required dir="ltr" />
+       </div>
+       <span asp-validation-for="Email" class="error" id="login-email-message" aria-live="polite"></span>
+      </div>
+     </div>
+   <div class="fields cols-1">
+      <div class="field password">
+       <label for="login-password" data-ar="كلمة المرور">Password</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-key"/></svg>
+         <input asp-for="Password" id="login-password" type="password" autocomplete="current-password" placeholder="Enter password" data-placeholder="أدخل كلمة المرور" aria-describedby="login-password-message" required />
+         <button type="button" class="reveal" aria-controls="login-password"><svg class="i" aria-hidden="true"><use href="#auth-eye"/></svg><span data-ar="إظهار">Show</span></button>
+       </div>
+       <span asp-validation-for="Password" class="error" id="login-password-message" aria-live="polite"></span>
+      </div>
+     </div>
+   <div class="login-options">
+     <label><input asp-for="RememberMe" /> <span data-ar="تذكرني">Remember me</span></label>
+     <a asp-area="Identity" asp-page="/Account/ForgotPassword" data-ar="نسيت كلمة المرور؟">Forgot password?</a>
+   </div>
+   <button class="submit-btn" type="submit"><span data-ar="تسجيل الدخول">Log In</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+   <button id="resendConfirmationButton" type="submit" asp-controller="Account" asp-action="ResendConfirmationEmail"
+           formnovalidate data-cooldown-expires="@TempData["ResendCooldownExpiresAt"]"
+           data-ar="إعادة إرسال بريد التأكيد">Resend Confirmation Email</button>
+  </form>
+  <div class="auth-switch">
+    <span data-ar="جديد على مرحال؟">New to Mirhal?</span>
+    <a asp-controller="Account" asp-action="Register" data-ar="سجّل الآن">Sign Up</a>
+  </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
+  <script>
+  (() => {
+    const button = document.getElementById(
+        "resendConfirmationButton"
+    );
 
-    <script>
-        document.querySelectorAll('[data-password-toggle]')
-            .forEach(button => {
-                button.addEventListener('click', () => {
-                    const input = button.parentElement
-                        .querySelector('input');
+    const storageKey = "mirhalEmailCooldownExpiresAt";
 
-                    const showPassword = input.type === 'password';
+    const serverExpiresAt = Number(
+        button.dataset.cooldownExpires || 0
+    );
 
-                    input.type = showPassword ? 'text' : 'password';
-                    button.textContent = showPassword ? 'Hide' : 'Show';
-                    button.setAttribute(
-                        'aria-label',
-                        showPassword ? 'Hide password' : 'Show password'
-                    );
-                    button.setAttribute(
-                        'aria-pressed',
-                        String(showPassword)
-                    );
-                });
-            });
+    function readSavedExpiry() {
+        try { return localStorage.getItem(storageKey); } catch { return 0; }
+    }
+    const savedExpiresAt = Number(
+        readSavedExpiry() || 0
+    );
 
+    const expiresAt = Math.max(
+        serverExpiresAt,
+        savedExpiresAt
+    );
 
-            document.addEventListener("DOMContentLoaded", function () {
+    if (expiresAt > Date.now()) {
+        try { localStorage.setItem(storageKey, expiresAt); } catch {}
+    }
 
-        const button = document.getElementById(
-            "resendConfirmationButton"
+    let timer;
+
+    function updateCountdown() {
+
+        const remainingSeconds = Math.max(
+            0,
+            Math.ceil((expiresAt - Date.now()) / 1000)
         );
 
-        const storageKey = "mirhalEmailCooldownExpiresAt";
+        if (remainingSeconds > 0) {
 
-        const serverExpiresAt = Number(
-            button.dataset.cooldownExpires || 0
-        );
+            button.disabled = true;
 
-        const savedExpiresAt = Number(
-            localStorage.getItem(storageKey) || 0
-        );
+            button.textContent =
+                document.documentElement.lang === "ar" ? `إعادة الإرسال بعد ${remainingSeconds} ث` : `Resend available in ${remainingSeconds}s`;
 
-        const expiresAt = Math.max(
-            serverExpiresAt,
-            savedExpiresAt
-        );
+        } else {
 
-        if (expiresAt > Date.now()) {
-            localStorage.setItem(storageKey, expiresAt);
+            button.disabled = false;
+
+            button.textContent =
+                document.documentElement.lang === "ar" ? "إعادة إرسال بريد التأكيد" : "Resend Confirmation Email";
+
+            try { localStorage.removeItem(storageKey); } catch {}
+
+            clearInterval(timer);
         }
+    }
 
-        let timer;
+    timer = setInterval(updateCountdown, 1000);
 
-        function updateCountdown() {
-
-            const remainingSeconds = Math.max(
-                0,
-                Math.ceil((expiresAt - Date.now()) / 1000)
-            );
-
-            if (remainingSeconds > 0) {
-
-                button.disabled = true;
-
-                button.textContent =
-                    `Resend available in ${remainingSeconds}s`;
-
-            } else {
-
-                button.disabled = false;
-
-                button.textContent =
-                    "Resend Confirmation Email";
-
-                localStorage.removeItem(storageKey);
-
-                clearInterval(timer);
-            }
-        }
-
-        timer = setInterval(updateCountdown, 1000);
-
-        updateCountdown();
-    });
-    </script>
+    updateCountdown();
+  })()
+  </script>
 }

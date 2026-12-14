@@ -1,0 +1,171 @@
+/* Mirhal — Wadi Rum. Keep the photograph visible through loading and WebGL loss. */
+.hero {
+  position:relative; isolation:isolate; overflow:hidden;
+  height:clamp(635px,100svh,74vw);
+  --scene-width:106vw;
+  --scene-x:71%; --scene-y:59%; --frame:0;
+  --dark:#321c1b; --copper:#994228; --white:#fff9ed;
+  background:linear-gradient(#ffe6cd 25%,#ecc097 57%,#63402e 74%,#20151a 88%);
+}
+.hero [hidden]{display:none}
+.hero:after,.drive-film,.drive-film canvas,.drive-film:after,.drive-film:before {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.drive-film{z-index:-1;overflow:hidden;direction:ltr}
+.drive-film.preparing .drive-poster{content:var(--opening)}
+.drive-film canvas:not([hidden]){background:#171111}
+.drive-poster:has(+canvas:not([hidden])){visibility:hidden}
+.drive-poster{
+  position:absolute;left:var(--scene-x);top:var(--scene-y);
+  translate:-68% -59.1%;width:var(--scene-width);height:auto;max-width:none;
+  mask-image:linear-gradient(transparent,#000 12%,#000 96%,transparent);
+}
+.drive-film:before,.drive-film:after{content:"";z-index:1}
+.drive-film:before {
+  opacity:calc(1 - var(--twilight,0));
+  /* The existing transparent masthead looks onto the lightest part of the sky. */
+  background:
+    linear-gradient(#ffe9d6f0 0%,#ffe5d2b8 9%,transparent 23%),
+    radial-gradient(ellipse 54% 54% at 9% 47%,#ffebd6f0 8%,#ffe7ced9 45%,transparent 77%);
+}
+.hero:after {
+  content:"";z-index:-1;
+  background:linear-gradient(0deg,rgba(20,12,11,.8),rgba(26,14,10,.43) 9%,transparent 20%);
+}
+.drive-copy {
+  position:absolute;left:var(--edge);top:48%;translate:0 -50%;width:36%;
+  color:var(--dark);text-align:left;
+}
+.hero h1 {
+  font-size:clamp(88px,min(10.35vw,17.3svh),220px);
+  font-weight:480;line-height:.91;letter-spacing:-.067em;text-wrap:nowrap;
+}
+.hero h1 em{
+  display:block;font:italic 440 1em/.99 TripBodoni,Bodoni,serif;letter-spacing:-.07em;
+  color:var(--copper);margin-inline-start:-.035em;
+}
+.drive-copy p {
+  color:inherit;margin:clamp(18px,3.3svh,42px) 0 clamp(22px,3.65svh,46px);
+  max-width:22em;font-size:clamp(17px,1.36vw,25px);letter-spacing:-.012em;
+  font-weight:520;line-height:1.52;text-wrap:pretty;
+}
+.hero .primary {
+  min-height:clamp(54px,4.15vw,72px);padding-inline:clamp(25px,2vw,38px);
+  font-size:clamp(14px,1.08vw,19px);text-transform:none;letter-spacing:0;font-weight:620;
+  gap:clamp(20px,2.4vw,56px);background:var(--ink);color:var(--white);
+}
+.hero .primary .i{width:22px;height:22px;stroke-width:1.6}
+.hero .primary:hover{background:#63352a}
+.drive-console {
+  position:absolute;inset-inline:var(--edge);bottom:clamp(22px,4.4svh,54px);
+  display:flex;align-items:center;gap:clamp(22px,2vw,46px);color:var(--white);
+  text-shadow:0 1px 6px #180e0a;
+}
+.drive-location,.drive-light,.sun-track,.drive-pause,.sun-track button {
+  display:flex;align-items:center;justify-content:center;
+}
+.drive-location,.light-title {
+  gap:10px;font-size:clamp(13px,1vw,18px);font-weight:540;letter-spacing:.015em;
+}
+.drive-location{margin-inline-end:auto}
+.drive-location .i{width:20px;height:20px}
+.drive-light{gap:12px}
+.light-title{cursor:pointer}
+.sun-track button,.drive-pause{width:44px;height:44px;border-radius:50%}
+.sun-track button:hover,.drive-pause:hover{background:#fff3}
+.sun-track .i{width:22px;height:22px;stroke-width:1.6}
+.sun-dial{position:relative;display:flex;align-items:center}
+.sun-dial:before,.sun-dial:after{
+  content:"";pointer-events:none;position:absolute;inset-inline:9px;
+  background:repeating-linear-gradient(90deg,#fff9ea9c 0 1px,transparent 1px 5%);height:8px;
+}
+.sun-dial:after{background:repeating-linear-gradient(90deg,#fff9ea 0 1px,transparent 1px 25%);height:16px}
+#drive-time{
+  appearance:none;width:clamp(140px,13vw,264px);height:44px;z-index:1;cursor:ew-resize;
+  background:transparent;touch-action:pan-y;margin:0;
+}
+#drive-time::-webkit-slider-thumb{
+  appearance:none;width:16px;height:16px;background:#fff5cd;border-radius:50%;
+  box-shadow:0 0 0 3px #6b4028,0 0 0 4px #ffe7b8,0 0 22px 6px #ff9c4352;
+}
+#drive-time::-moz-range-thumb{
+  border:none;width:16px;height:16px;background:#fff5cd;border-radius:50%;
+  box-shadow:0 0 0 3px #6b4028,0 0 0 4px #ffe7b8,0 0 22px 6px #ff9c4352;
+}
+.drive-pause{border:1px solid #fff9edb3}
+.drive-pause[aria-pressed=false] path+path,.drive-pause[aria-pressed=true] path:first-child{display:none}
+.hero.is-night{--dark:#fff9ee;--copper:#ffbd91}
+.hero.is-dusk{--dark:#1c0a0a;--copper:#531c12}
+.hero.is-night.is-dusk{--dark:#fff;--copper:#ffe6d0}
+.is-dusk .drive-film:after{background:linear-gradient(#010920aa,transparent 30%),radial-gradient(ellipse 60% 65% at 16% 48%,#030b20f5,#040f24aa 48%,transparent 83%)}
+.drive-film:after{opacity:var(--twilight,0);background:linear-gradient(#01092066,transparent 22%),radial-gradient(ellipse 56% 57% at 12% 50%,#030b20e6,#040f2499 46%,transparent 82%)}
+.is-night .primary{color:var(--ink);background:var(--white)}
+.is-night .primary:hover{background:#f8ddbd}
+/* Only invert foreground contrast where the night sky passes behind the transparent header. */
+header:has(+ main .hero.is-night) .bar{color:#fff9ed}
+header:has(+ main .hero.is-night) .login-nav{border-color:#fff9ed99}
+header:has(+ main .hero.is-night) .signup-nav{color:var(--ink);background:var(--paper)}
+header:has(+ main .hero.is-night).open #nav{color:var(--ink)}
+header:has(+ main .hero.is-night) .bar :is(a,button):hover{color:#df9864}
+[dir=rtl] .drive-copy{text-align:right;width:33.5%}
+[dir=rtl] .hero .drive-film:before{
+  background:linear-gradient(#ffe9d6f0,#ffe5d2b8 9%,transparent 23%),radial-gradient(ellipse 45% 57% at 22% 48%,#ffebd6de 27%,#ffe7cebd 46%,transparent 70%)
+}
+[dir=rtl] .hero h1{font-size:clamp(82px,min(9.7vw,16svh),204px);line-height:.98;letter-spacing:0}
+[dir=rtl] .hero h1 em{font:inherit;letter-spacing:0;line-height:1.2}
+[dir=rtl] .drive-copy p{margin-block:2.3svh;letter-spacing:0;font-size:clamp(17px,1.45vw,26px);line-height:1.65}
+[dir=rtl] .drive-console *{letter-spacing:0}
+[dir=rtl] .drive-location,[dir=rtl] .light-title{font-size:max(15px,1.1vw)}
+[dir=rtl] .hero .primary{font-size:clamp(16px,1.3vw,21px)}
+@media(min-aspect-ratio:2/1){
+  .hero{height:max(36vw,100svh);--scene-width:min(106vw,257svh);--scene-y:56%}
+  .hero h1{font-size:min(7.7vw,17svh)}
+  [dir=rtl] .hero h1{font-size:min(7vw,15.5svh)}
+  .drive-copy p{margin-block:1.5vw}
+}
+@media(max-width:1059px){
+ .hero{height:max(600px,min(100svh,87vw))}
+ .drive-copy{width:38%}
+ .drive-console{gap:14px}
+ .drive-light{gap:6px}
+}
+@media(max-width:760px),(max-aspect-ratio:10/11){
+  .hero{height:clamp(715px,100svh,165vw);--frame:1;--scene-width:min(181vw,139svh);--scene-x:50%;--scene-y:65%}
+  .hero .drive-film:before,[dir=rtl] .hero .drive-film:before{background:linear-gradient(#ffe7d4,#ffe6cfb3 27%,transparent 56%)}
+  .drive-film:after,.is-dusk .drive-film:after{background:linear-gradient(#051225,#051125b0 27%,transparent 62%)}
+  .hero:after{background:linear-gradient(0deg,#1c100ef2,#20120e80 11%,transparent 20%)}
+  .drive-copy,[dir=rtl] .drive-copy{width:93%;left:3.5%;text-align:center;top:clamp(104px,13svh,156px);translate:none}
+  .hero h1,[dir=rtl] .hero h1{font-size:clamp(49px,min(14vw,9svh),106px);line-height:1.1}
+  .hero h1 em{display:inline;margin-inline-start:.105em}
+  [dir=rtl] .hero h1 em{display:inline;margin-inline-start:0}
+  .drive-copy p,[dir=rtl] .drive-copy p{font-size:clamp(16px,3.7vw,20px);margin:16px auto 22px;text-wrap:balance;max-width:min(92%,23em)}
+  .hero .primary{min-height:50px;padding-inline:22px;gap:20px}
+  .drive-console{flex-wrap:wrap;bottom:clamp(15px,3svh,30px);row-gap:0}
+  .light-title{display:none}
+}
+@media(max-width:540px){
+  .hero{height:clamp(665px,100svh,225vw);--scene-width:183vw;--scene-y:65.5%}
+  .hero h1{font-size:14.7vw}
+  .drive-copy,[dir=rtl] .drive-copy{top:clamp(93px,13svh,136px)}
+  .drive-console{justify-content:center;column-gap:16px}
+  .drive-location,[dir=rtl] .drive-location{width:100%;font-size:13px;gap:6px;line-height:1.4;margin-bottom:8px}
+  .drive-location .i{width:16px;height:16px}
+  .drive-pause{width:44px;height:44px}
+  #drive-time{width:clamp(120px,42vw,210px)}
+}
+@media(max-height:600px) and (min-aspect-ratio:6/5) {
+ .hero{height:max(380px,43vw,100svh);--frame:0;--scene-width:103vw;--scene-x:71%;--scene-y:54%}
+ .drive-copy,[dir=rtl] .drive-copy{width:39%;top:49%;left:5%;text-align:start;translate:0 -50%}
+ .hero h1,[dir=rtl] .hero h1{font-size:clamp(48px,7.7vw,93px);line-height:.92}
+ .hero h1 em,[dir=rtl] .hero h1 em{display:block}
+ .drive-copy p,[dir=rtl] .drive-copy p{font-size:14px;margin:12px 0;line-height:1.4}
+ .hero .primary{min-height:44px;font-size:14px}
+ .drive-console{bottom:7px}
+ [dir=rtl] .hero h1{font-size:clamp(44px,7vw,84px)}
+ .light-title{display:none}
+}
+@media(forced-colors:active){
+ .drive-film{display:none}
+ .hero .primary,.drive-pause{border:1px solid ButtonText}
+ #drive-time{appearance:auto}
+}

@@ -1,260 +1,244 @@
 @model Mirhal.ViewModels.RegisterViewModel
-
 @{
-    Layout = null;
-    var businessActive = string.Equals(ViewData["ActiveTab"] as string, "business", StringComparison.Ordinal);
-    var initialAccount = businessActive ? "business" : "customer";
-    var icons = Url.Content("~/images/mirhal-icons.svg");
-    var governorates = new[] { "Amman", "Irbid", "Zarqa", "Balqa", "Madaba", "Karak", "Tafilah", "Maan", "Aqaba", "Mafraq", "Jerash", "Ajloun" };
+    Layout = "_AccountLayout";
+    ViewData["Title"] = "Create an account";
+    ViewData["ArabicTitle"] = "إنشاء حساب";
+    ViewData["Form"] = "register";
+    var businessActive = ViewData["ActiveTab"] as string == "business" ||
+        (Context.Request.Method == "GET" && Context.Request.Query["tab"] == "business");
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172b45" />
-    <title>Create your account | Mirhal</title>
+@section Styles {
     <link rel="stylesheet" href="~/css/register.css" asp-append-version="true" />
-</head>
-<body>
-    <div class="shell">
-        <aside class="story" aria-label="About Mirhal">
-            <img class="story-photo" src="~/images/admin-desert-road.webp" asp-append-version="true" alt="" fetchpriority="high" />
-            <a class="brand" asp-controller="Home" asp-action="Index" aria-label="Mirhal home">
-                <span class="brand-mark">
-                    <svg aria-hidden="true"><use href="@($"{icons}#brand")"></use></svg>
-                </span>
-                Mirhal
-            </a>
-            <div class="story-copy">
-                <h2>Your next drive starts here.</h2>
-                <p>Rent a car in Jordan or bring your rental company to Mirhal.</p>
-            </div>
-        </aside>
+}
 
-        <main class="content">
-            
-
-            <section class="signup" aria-labelledby="page-title" data-registration data-initial-account="@initialAccount">
-                <div class="intro">
-                    <h1 id="page-title">Create your account</h1>
-                    <p>Choose how you’ll use Mirhal.</p>
-                </div>
-
-                <div class="tabs" data-register-tabs aria-label="Account type">
-                    <a id="customer-account-tab" class="tab" href="#customer-registration" data-account-type="customer">
-                        <span class="tile"><svg aria-hidden="true"><use href="@($"{icons}#user")"></use></svg></span>
-                        <span class="tab-text"><strong>Customer</strong><small>Rent a car</small></span>
-                        <span class="selected-dot" aria-hidden="true"></span>
-                    </a>
-                    <a id="business-account-tab" class="tab" href="#business-registration" data-account-type="business">
-                        <span class="tile"><svg aria-hidden="true"><use href="@($"{icons}#building")"></use></svg></span>
-                        <span class="tab-text"><strong>Business owner</strong><small>Register a rental company</small></span>
-                        <span class="selected-dot" aria-hidden="true"></span>
-                    </a>
-                </div>
-
-                <section class="registration-panel" id="customer-registration" aria-labelledby="customer-details">
-                    <form asp-controller="Account" asp-action="RegisterCustomer" asp-antiforgery="true" method="post">
-                        <div class="panel-heading"><h2 id="customer-details">Customer details</h2></div>
-                        @if (!businessActive && !ViewData.ModelState.IsValid)
-                        {
-                            <div asp-validation-summary="All" class="form-errors" role="alert"></div>
-                        }
-                        <div class="fields">
-                            <div class="field wide">
-                                <label asp-for="Customer.FullName">Full name</label>
-                                <input asp-for="Customer.FullName" type="text" class="input" autocomplete="name"
-                                       placeholder="Your full name" aria-describedby="Customer_FullName_error" required />
-                                <span asp-validation-for="Customer.FullName" id="Customer_FullName_error" class="error"></span>
-                            </div>
-                            <div class="field">
-                                <label asp-for="Customer.Email">Email address</label>
-                                <input asp-for="Customer.Email" type="email" class="input" autocomplete="email"
-                                       placeholder="you@example.com" aria-describedby="Customer_Email_error" required />
-                                <span asp-validation-for="Customer.Email" id="Customer_Email_error" class="error"></span>
-                            </div>
-                            <div class="field">
-                                <label asp-for="Customer.PhoneNumber">Phone number</label>
-                                <input asp-for="Customer.PhoneNumber" type="tel" class="input" autocomplete="tel"
-                                       placeholder="07X XXX XXXX" aria-describedby="Customer_PhoneNumber_error" required />
-                                <span asp-validation-for="Customer.PhoneNumber" id="Customer_PhoneNumber_error" class="error"></span>
-                            </div>
-                            <div class="field">
-                                <label asp-for="Customer.Password">Password</label>
-                                <div class="password">
-                                    <input asp-for="Customer.Password" type="password" class="input" autocomplete="new-password"
-                                           placeholder="Enter a password" aria-describedby="Customer_Password_help Customer_Password_error" minlength="6" required />
-                                    <button type="button" data-register-password aria-controls="Customer_Password" data-password-label="password"
-                                            aria-label="Show password" hidden>Show</button>
-                                </div>
-                                <p class="help" id="Customer_Password_help">Use at least 6 characters.</p>
-                                <span asp-validation-for="Customer.Password" id="Customer_Password_error" class="error"></span>
-                            </div>
-                            <div class="field">
-                                <label asp-for="Customer.ConfirmPassword">Confirm password</label>
-                                <div class="password">
-                                    <input asp-for="Customer.ConfirmPassword" type="password" class="input" autocomplete="new-password"
-                                           placeholder="Repeat your password" aria-describedby="Customer_ConfirmPassword_error" required />
-                                    <button type="button" data-register-password aria-controls="Customer_ConfirmPassword" data-password-label="confirm password"
-                                            aria-label="Show confirm password" hidden>Show</button>
-                                </div>
-                                <span asp-validation-for="Customer.ConfirmPassword" id="Customer_ConfirmPassword_error" class="error"></span>
-                            </div>
-                        </div>
-                        <div class="actions">
-                            <button class="btn primary" type="submit">
-                                Create customer account
-                                <svg aria-hidden="true"><use href="@($"{icons}#arrow")"></use></svg>
-                            </button>
-                        </div>
-                    </form>
-                </section>
-
-                <section class="registration-panel" id="business-registration" aria-label="Company registration">
-                    <h2 class="fallback-heading" data-register-fallback-heading>Register your company</h2>
-                    <ol class="stepper" data-register-stepper aria-label="Company registration progress" hidden>
-                        <li><span class="step-number" aria-hidden="true">1</span>Owner</li>
-                        <li><span class="step-number" aria-hidden="true">2</span>Company</li>
-                        <li><span class="step-number" aria-hidden="true">3</span>Documents</li>
-                    </ol>
-                    <form asp-controller="Account" asp-action="RegisterBusinessOwner" asp-antiforgery="true"
-                          method="post" enctype="multipart/form-data" data-company-registration>
-                        @if (businessActive && !ViewData.ModelState.IsValid)
-                        {
-                            <div asp-validation-summary="All" class="form-errors" role="alert"></div>
-                            <p class="help retry-help">Re-enter your password and select both documents again.</p>
-                        }
-
-                        <fieldset data-register-step>
-                            <legend tabindex="-1">Owner information</legend>
-                            <div class="fields">
-                                <div class="field wide">
-                                    <label asp-for="BusinessOwner.FullName">Full name</label>
-                                    <input asp-for="BusinessOwner.FullName" type="text" class="input" autocomplete="name"
-                                           placeholder="Your full name" aria-describedby="BusinessOwner_FullName_error" required />
-                                    <span asp-validation-for="BusinessOwner.FullName" id="BusinessOwner_FullName_error" class="error"></span>
-                                </div>
-                                <div class="field">
-                                    <label asp-for="BusinessOwner.Email">Email address</label>
-                                    <input asp-for="BusinessOwner.Email" type="email" class="input" autocomplete="email"
-                                           placeholder="you@example.com" aria-describedby="BusinessOwner_Email_error" required />
-                                    <span asp-validation-for="BusinessOwner.Email" id="BusinessOwner_Email_error" class="error"></span>
-                                </div>
-                                <div class="field">
-                                    <label asp-for="BusinessOwner.PhoneNumber">Phone number</label>
-                                    <input asp-for="BusinessOwner.PhoneNumber" type="tel" class="input" autocomplete="tel"
-                                           placeholder="07X XXX XXXX" aria-describedby="BusinessOwner_PhoneNumber_error" required />
-                                    <span asp-validation-for="BusinessOwner.PhoneNumber" id="BusinessOwner_PhoneNumber_error" class="error"></span>
-                                </div>
-                                <div class="field">
-                                    <label asp-for="BusinessOwner.Password">Password</label>
-                                    <div class="password">
-                                        <input asp-for="BusinessOwner.Password" type="password" class="input" autocomplete="new-password"
-                                               placeholder="Enter a password" aria-describedby="BusinessOwner_Password_help BusinessOwner_Password_error" minlength="6" required />
-                                        <button type="button" data-register-password aria-controls="BusinessOwner_Password" data-password-label="password"
-                                                aria-label="Show password" hidden>Show</button>
-                                    </div>
-                                    <p class="help" id="BusinessOwner_Password_help">Use at least 6 characters.</p>
-                                    <span asp-validation-for="BusinessOwner.Password" id="BusinessOwner_Password_error" class="error"></span>
-                                </div>
-                                <div class="field">
-                                    <label asp-for="BusinessOwner.ConfirmPassword">Confirm password</label>
-                                    <div class="password">
-                                        <input asp-for="BusinessOwner.ConfirmPassword" type="password" class="input" autocomplete="new-password"
-                                               placeholder="Repeat your password" aria-describedby="BusinessOwner_ConfirmPassword_error" required />
-                                        <button type="button" data-register-password aria-controls="BusinessOwner_ConfirmPassword" data-password-label="confirm password"
-                                                aria-label="Show confirm password" hidden>Show</button>
-                                    </div>
-                                    <span asp-validation-for="BusinessOwner.ConfirmPassword" id="BusinessOwner_ConfirmPassword_error" class="error"></span>
-                                </div>
-                            </div>
-                        </fieldset>
-
-                        <fieldset data-register-step>
-                            <legend tabindex="-1">Company information</legend>
-                            <div class="fields">
-                                <div class="field wide">
-                                    <label asp-for="BusinessOwner.CompanyName">Company name</label>
-                                    <input asp-for="BusinessOwner.CompanyName" class="input" autocomplete="organization" required
-                                           placeholder="Registered company name" aria-describedby="BusinessOwner_CompanyName_error" />
-                                    <span asp-validation-for="BusinessOwner.CompanyName" id="BusinessOwner_CompanyName_error" class="error"></span>
-                                </div>
-                                <div class="field">
-                                    <label asp-for="BusinessOwner.CompanyPhone">Company phone</label>
-                                    <input asp-for="BusinessOwner.CompanyPhone" class="input" type="tel" required
-                                           placeholder="07X XXX XXXX" aria-describedby="BusinessOwner_CompanyPhone_error" />
-                                    <span asp-validation-for="BusinessOwner.CompanyPhone" id="BusinessOwner_CompanyPhone_error" class="error"></span>
-                                </div>
-                                <div class="field">
-                                    <label asp-for="BusinessOwner.City">Governorate</label>
-                                    <select asp-for="BusinessOwner.City" class="input" aria-describedby="BusinessOwner_City_error" required>
-                                        <option value="">Select governorate</option>
-                                        @foreach (var governorate in governorates)
-                                        {
-                                            <option value="@governorate">@governorate</option>
-                                        }
-                                    </select>
-                                    <span asp-validation-for="BusinessOwner.City" id="BusinessOwner_City_error" class="error"></span>
-                                </div>
-                            </div>
-                        </fieldset>
-
-                        <fieldset data-register-step>
-                            <legend tabindex="-1">Company documents</legend>
-                            <p id="upload-help" class="document-help">PDF, JPG, or PNG. Up to 5 MB per file.</p>
-                            <div class="uploads">
-                                <div class="field upload">
-                                    <span class="tile">
-                                        <svg aria-hidden="true"><use href="@($"{icons}#file")"></use></svg>
-                                    </span>
-                                    <div>
-                                        <label asp-for="BusinessOwner.RegistrationCertificate">Registration certificate</label>
-                                        <input asp-for="BusinessOwner.RegistrationCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png"
-                                               aria-describedby="upload-help BusinessOwner_RegistrationCertificate_error" required />
-                                        <span asp-validation-for="BusinessOwner.RegistrationCertificate" id="BusinessOwner_RegistrationCertificate_error" class="error"></span>
-                                    </div>
-                                </div>
-                                <div class="field upload">
-                                    <span class="tile">
-                                        <svg aria-hidden="true"><use href="@($"{icons}#file")"></use></svg>
-                                    </span>
-                                    <div>
-                                        <label asp-for="BusinessOwner.TradeLicense">Trade license</label>
-                                        <input asp-for="BusinessOwner.TradeLicense" type="file" accept=".pdf,.jpg,.jpeg,.png"
-                                               aria-describedby="upload-help BusinessOwner_TradeLicense_error" required />
-                                        <span asp-validation-for="BusinessOwner.TradeLicense" id="BusinessOwner_TradeLicense_error" class="error"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            <p class="review-note">
-                                <svg aria-hidden="true"><use href="@($"{icons}#info")"></use></svg>
-                                Your company application will be reviewed before approval.
-                            </p>
-                        </fieldset>
-
-                        <div class="actions">
-                            <button class="btn" type="button" data-register-back hidden>Back</button>
-                            <button class="btn primary" type="submit">
-                                <span data-register-submit-label>Register company</span>
-                                <svg aria-hidden="true"><use href="@($"{icons}#arrow")"></use></svg>
-                            </button>
-                        </div>
-                    </form>
-
-                </section>
-                <div class="sign-in">
-                Already have an account?
-                <a class="text-button" asp-controller="Account" asp-action="Login">Sign in</a>
-            </div>
-            </section>
-            
-        </main>
+<div data-registration data-initial-account="@(businessActive ? "business" : "customer")">
+  <div class="roles @(businessActive ? "on-company" : "")" data-register-tabs aria-label="Account type" data-label="نوع الحساب">
+    <a id="tab-customer" asp-controller="Account" asp-action="Register" asp-fragment="panel-customer" data-account-type="customer">
+      <svg class="i" aria-hidden="true"><use href="#auth-person"/></svg><span data-ar="عميل">Customer</span>
+    </a>
+    <a id="tab-company" asp-controller="Account" asp-action="Register" asp-route-tab="business" asp-fragment="panel-company" data-account-type="business">
+      <svg class="i" aria-hidden="true"><use href="#auth-building"/></svg><span data-ar="شركة تأجير">Rental Company</span>
+    </a>
+  </div>
+  <div id="panel-customer" hidden="@businessActive">
+   <form id="customer" asp-controller="Account" asp-action="RegisterCustomer" method="post" asp-antiforgery="true">
+    @if (!businessActive && !ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="error-summary" role="alert"></div>
+    }
+    <div class="fields cols-1">
+      <div class="field name">
+       <label for="customer-name" data-ar="الاسم الكامل">Full name</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-person"/></svg>
+         <input asp-for="Customer.FullName" id="customer-name" type="text" autocomplete="name" placeholder="Enter full name" data-placeholder="أدخل الاسم الكامل" aria-describedby="customer-name-message" required />
+       </div>
+       <span asp-validation-for="Customer.FullName" class="error" id="customer-name-message" aria-live="polite"></span>
+      </div>
+     </div>
+    <div class="fields cols-2">
+      <div class="field email">
+       <label for="customer-email" data-ar="البريد الإلكتروني">Email address</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-email"/></svg>
+         <input asp-for="Customer.Email" id="customer-email" type="email" autocomplete="email" placeholder="name@example.com" data-placeholder="name@example.com" aria-describedby="customer-email-message" required dir="ltr" />
+       </div>
+       <span asp-validation-for="Customer.Email" class="error" id="customer-email-message" aria-live="polite"></span>
+      </div>
+      <div class="field phone">
+       <label for="customer-phone" data-ar="رقم الهاتف">Phone number</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-phone"/></svg>
+         <input asp-for="Customer.PhoneNumber" id="customer-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+962 7X XXX XXXX" data-placeholder="+962 7X XXX XXXX" aria-describedby="customer-phone-message" required dir="ltr" />
+       </div>
+       <span asp-validation-for="Customer.PhoneNumber" class="error" id="customer-phone-message" aria-live="polite"></span>
+      </div>
+     </div>
+    <div class="fields cols-2">
+      <div class="field password">
+       <label for="customer-password" data-ar="كلمة المرور">Password</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-key"/></svg>
+         <input asp-for="Customer.Password" id="customer-password" type="password" autocomplete="new-password" placeholder="Enter password" data-placeholder="أدخل كلمة المرور" aria-describedby="customer-password-hint customer-password-message" required minlength="6" />
+         <button type="button" class="reveal" aria-controls="customer-password"><svg class="i" aria-hidden="true"><use href="#auth-eye"/></svg><span data-ar="إظهار">Show</span></button>
+       </div>
+       <small id="customer-password-hint" data-ar="استخدم 6 أحرف على الأقل.">Use at least 6 characters.</small>
+       <span asp-validation-for="Customer.Password" class="error" id="customer-password-message" aria-live="polite"></span>
+      </div>
+      <div class="field confirm">
+       <label for="customer-confirm" data-ar="تأكيد كلمة المرور">Confirm password</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-key"/></svg>
+         <input asp-for="Customer.ConfirmPassword" id="customer-confirm" type="password" autocomplete="new-password" placeholder="Repeat password" data-placeholder="أعد كتابة كلمة المرور" aria-describedby="customer-confirm-message" required />
+         <button type="button" class="reveal" aria-controls="customer-confirm"><svg class="i" aria-hidden="true"><use href="#auth-eye"/></svg><span data-ar="إظهار">Show</span></button>
+       </div>
+       <span asp-validation-for="Customer.ConfirmPassword" class="error" id="customer-confirm-message" aria-live="polite"></span>
+      </div>
+     </div>
+    <button class="submit-btn" type="submit"><span data-ar="إنشاء حساب عميل">Create Customer Account</span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
+   </form>
+  </div>
+  <div id="panel-company" hidden="@(!businessActive)">
+   <form id="company" asp-controller="Account" asp-action="RegisterBusinessOwner" method="post" asp-antiforgery="true" enctype="multipart/form-data" data-company-registration>
+    <ol class="registration-steps" data-register-stepper aria-label="Company registration progress" data-label="مراحل تسجيل الشركة" hidden>
+      <li><span class="stage" aria-hidden="true">1</span><span data-ar="المالك">Owner</span></li>
+      <li><span class="stage" aria-hidden="true">2</span><span data-ar="الشركة">Company</span></li>
+      <li><span class="stage" aria-hidden="true">3</span><span data-ar="الوثائق">Documents</span></li>
+    </ol>
+    @if (businessActive && !ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="error-summary" role="alert"></div>
+    }
+    <fieldset data-register-step>
+     <legend tabindex="-1"><span class="section-index" aria-hidden="true">01</span><span data-ar="معلومات المالك">Owner Information</span></legend>
+     <div class="fields cols-3">
+      <div class="field name">
+       <label for="owner-name" data-ar="الاسم الكامل">Full name</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-person"/></svg>
+         <input asp-for="BusinessOwner.FullName" id="owner-name" type="text" autocomplete="name" placeholder="Enter full name" data-placeholder="أدخل الاسم الكامل" aria-describedby="owner-name-message" required />
+       </div>
+       <span asp-validation-for="BusinessOwner.FullName" class="error" id="owner-name-message" aria-live="polite"></span>
+      </div>
+      <div class="field email">
+       <label for="owner-email" data-ar="البريد الإلكتروني">Email address</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-email"/></svg>
+         <input asp-for="BusinessOwner.Email" id="owner-email" type="email" autocomplete="email" placeholder="name@example.com" data-placeholder="name@example.com" aria-describedby="owner-email-message" required dir="ltr" />
+       </div>
+       <span asp-validation-for="BusinessOwner.Email" class="error" id="owner-email-message" aria-live="polite"></span>
+      </div>
+      <div class="field phone">
+       <label for="owner-phone" data-ar="رقم الهاتف">Phone number</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-phone"/></svg>
+         <input asp-for="BusinessOwner.PhoneNumber" id="owner-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+962 7X XXX XXXX" data-placeholder="+962 7X XXX XXXX" aria-describedby="owner-phone-message" required dir="ltr" />
+       </div>
+       <span asp-validation-for="BusinessOwner.PhoneNumber" class="error" id="owner-phone-message" aria-live="polite"></span>
+      </div>
+     </div>
+     <div class="fields cols-2">
+      <div class="field password">
+       <label for="owner-password" data-ar="كلمة المرور">Password</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-key"/></svg>
+         <input asp-for="BusinessOwner.Password" id="owner-password" type="password" autocomplete="new-password" placeholder="Enter password" data-placeholder="أدخل كلمة المرور" aria-describedby="owner-password-hint owner-password-message" required minlength="6" />
+         <button type="button" class="reveal" aria-controls="owner-password"><svg class="i" aria-hidden="true"><use href="#auth-eye"/></svg><span data-ar="إظهار">Show</span></button>
+       </div>
+       <small id="owner-password-hint" data-ar="استخدم 6 أحرف على الأقل.">Use at least 6 characters.</small>
+       <span asp-validation-for="BusinessOwner.Password" class="error" id="owner-password-message" aria-live="polite"></span>
+      </div>
+      <div class="field confirm">
+       <label for="owner-confirm" data-ar="تأكيد كلمة المرور">Confirm password</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-key"/></svg>
+         <input asp-for="BusinessOwner.ConfirmPassword" id="owner-confirm" type="password" autocomplete="new-password" placeholder="Repeat password" data-placeholder="أعد كتابة كلمة المرور" aria-describedby="owner-confirm-message" required />
+         <button type="button" class="reveal" aria-controls="owner-confirm"><svg class="i" aria-hidden="true"><use href="#auth-eye"/></svg><span data-ar="إظهار">Show</span></button>
+       </div>
+       <span asp-validation-for="BusinessOwner.ConfirmPassword" class="error" id="owner-confirm-message" aria-live="polite"></span>
+      </div>
+     </div>
+    </fieldset>
+    <fieldset data-register-step>
+     <legend tabindex="-1"><span class="section-index" aria-hidden="true">02</span><span data-ar="معلومات الشركة">Company Information</span></legend>
+     <div class="fields cols-3">
+      <div class="field business-name">
+       <label for="business-company" data-ar="اسم الشركة">Company name</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-building"/></svg>
+         <input asp-for="BusinessOwner.CompanyName" id="business-company" type="text" autocomplete="organization" placeholder="Enter company name" data-placeholder="أدخل اسم الشركة" aria-describedby="business-company-message" required />
+       </div>
+       <span asp-validation-for="BusinessOwner.CompanyName" class="error" id="business-company-message" aria-live="polite"></span>
+      </div>
+      <div class="field companyPhone">
+       <label for="business-companyPhone" data-ar="هاتف الشركة">Company phone</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#auth-phone"/></svg>
+         <input asp-for="BusinessOwner.CompanyPhone" id="business-companyPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+962 X XXX XXXX" data-placeholder="+962 X XXX XXXX" aria-describedby="business-companyPhone-message" required dir="ltr" />
+       </div>
+       <span asp-validation-for="BusinessOwner.CompanyPhone" class="error" id="business-companyPhone-message" aria-live="polite"></span>
+      </div>
+      <div class="field governorate">
+       <label for="business-governorate" data-ar="المحافظة">Governorate</label>
+       <div class="control"><svg class="i" aria-hidden="true"><use href="#pin"/></svg>
+         <select asp-for="BusinessOwner.City" id="business-governorate" required aria-describedby="business-governorate-message">
+          <option value="" hidden data-ar="اختر المحافظة">Select</option>
+          <option value="Ajloun" data-ar="عجلون">Ajloun</option>
+          <option value="Amman" data-ar="العاصمة عمّان">Amman</option>
+          <option value="Aqaba" data-ar="العقبة">Aqaba</option>
+          <option value="Balqa" data-ar="البلقاء">Balqa</option>
+          <option value="Irbid" data-ar="إربد">Irbid</option>
+          <option value="Jerash" data-ar="جرش">Jerash</option>
+          <option value="Karak" data-ar="الكرك">Karak</option>
+          <option value="Maan" data-ar="معان">Ma'an</option>
+          <option value="Madaba" data-ar="مادبا">Madaba</option>
+          <option value="Mafraq" data-ar="المفرق">Mafraq</option>
+          <option value="Tafilah" data-ar="الطفيلة">Tafilah</option>
+          <option value="Zarqa" data-ar="الزرقاء">Zarqa</option>
+         </select><svg class="i" aria-hidden="true"><use href="#auth-chevron"/></svg>
+       </div>
+       <span asp-validation-for="BusinessOwner.City" class="error" id="business-governorate-message" aria-live="polite"></span>
+      </div>
+     </div>
+    </fieldset>
+    <fieldset data-register-step>
+     <legend tabindex="-1"><span class="section-index" aria-hidden="true">03</span><span data-ar="وثائق الشركة">Company Documents</span></legend>
+     <small id="file-help" data-ar="PDF أو JPG أو PNG. بحد أقصى 5 ميغابايت لكل ملف.">PDF, JPG, or PNG. Up to 5 MB per file.</small>
+     <div class="fields cols-2">
+      <div class="field doc">
+       <label for="certificate" data-ar="شهادة التسجيل">Registration certificate</label>
+       <div class="drop">
+        <input asp-for="BusinessOwner.RegistrationCertificate" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="file-help certificate-message" id="certificate" required />
+        <div class="empty-drop">
+         <svg class="i" aria-hidden="true"><use href="#auth-upload"/></svg><span><b data-ar="اختر ملفًا">Choose a file</b> <span data-ar="أو اسحبه إلى هنا">or drag it here</span></span>
+        </div>
+        <div class="selection" hidden>
+         <button type="button" class="preview-file" aria-haspopup="dialog">
+          <span class="thumbnail"></span>
+          <span class="file-info"><bdi></bdi><small><bdi dir="ltr"></bdi> · <u data-ar="معاينة">Preview</u></small></span>
+         </button>
+         <button type="button" class="remove-file" aria-label="Remove registration certificate" data-label="إزالة شهادة التسجيل"><svg class="i" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+       </div>
+       <span asp-validation-for="BusinessOwner.RegistrationCertificate" class="error" id="certificate-message" aria-live="polite"></span>
+      </div>
+      <div class="field doc">
+       <label for="license" data-ar="رخصة المهن">Trade license</label>
+       <div class="drop">
+        <input asp-for="BusinessOwner.TradeLicense" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-describedby="file-help license-message" id="license" required />
+        <div class="empty-drop">
+         <svg class="i" aria-hidden="true"><use href="#auth-upload"/></svg><span><b data-ar="اختر ملفًا">Choose a file</b> <span data-ar="أو اسحبه إلى هنا">or drag it here</span></span>
+        </div>
+        <div class="selection" hidden>
+         <button type="button" class="preview-file" aria-haspopup="dialog">
+          <span class="thumbnail"></span>
+          <span class="file-info"><bdi></bdi><small><bdi dir="ltr"></bdi> · <u data-ar="معاينة">Preview</u></small></span>
+         </button>
+         <button type="button" class="remove-file" aria-label="Remove trade license" data-label="إزالة رخصة المهن"><svg class="i" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+       </div>
+       <span asp-validation-for="BusinessOwner.TradeLicense" class="error" id="license-message" aria-live="polite"></span>
+      </div>
+     </div>
+     <div class="review-note"><svg class="i" aria-hidden="true"><use href="#auth-info"/></svg><span data-ar="سيُراجع طلب شركتك قبل الموافقة عليه.">Your company application will be reviewed before approval.</span></div>
+    </fieldset>
+    <div class="step-actions">
+      <button type="button" data-register-back hidden data-ar="السابق">Back</button>
+      <button class="submit-btn" type="submit"><span data-register-submit-label><span data-ar="إنشاء حساب الشركة">Create Company Account</span><span hidden data-ar="متابعة">Continue</span></span><svg class="i" aria-hidden="true"><use href="#arrow"/></svg></button>
     </div>
+   </form>
+  </div>
+</div>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <form class="auth-switch" asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+        <button type="submit" data-ar="تسجيل الخروج">Logout</button>
+    </form>
+}
+else
+{
+    <div class="auth-switch">
+        <span data-ar="لديك حساب بالفعل؟">Already have an account?</span>
+        <a asp-controller="Account" asp-action="Login" data-ar="تسجيل الدخول">Log In</a>
+    </div>
+}
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <partial name="_ValidationScriptsPartial" />
+<dialog id="file-view" aria-labelledby="file-title">
+ <div class="file-head"><strong id="file-title" dir="auto"></strong>
+  <button type="button" class="auth-close" aria-label="Close preview" data-label="إغلاق المعاينة"><svg class="i" aria-hidden="true"><use href="#plus"/></svg></button>
+ </div>
+ <div class="file-body"></div>
+</dialog>
+
+@section Scripts {
     <script src="~/js/register.js" asp-append-version="true"></script>
-</body>
-</html>
+}

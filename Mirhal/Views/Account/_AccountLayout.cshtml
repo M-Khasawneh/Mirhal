@@ -1,0 +1,84 @@
+@{
+    Layout = null;
+}
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title data-ar="@ViewData["ArabicTitle"] | مرحال">@ViewData["Title"] | Mirhal</title>
+  <link rel="icon" href="~/images/home/mark.svg" />
+  <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/home-account.css" asp-append-version="true" />
+  @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="account-page">
+<a class="skip" href="#account" data-ar="انتقل إلى النموذج">Skip to form</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+ <symbol id="auth-person" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></symbol>
+ <symbol id="auth-email" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="3"/><path d="m3 6 8 6a2 2 0 0 0 2 0l8-6"/></symbol>
+ <symbol id="auth-phone" viewBox="0 0 24 24"><path d="M7 3H4a2 2 0 0 0-2 2c0 9 8 17 17 17a2 2 0 0 0 2-2v-3l-5-2-2 2a16 16 0 0 1-7-7l2-2-2-5Z"/></symbol>
+ <symbol id="auth-key" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></symbol>
+ <symbol id="auth-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="auth-hidden" viewBox="0 0 24 24"><path d="m3 3 18 18M10 5q7-1 12 7l-3 4M15 18Q7 21 2 12l3.5-5M10 10a3 3 0 0 0 4 4"/></symbol>
+ <symbol id="auth-building" viewBox="0 0 24 24"><path d="M2 21h20M4 21V4l10-2v19m0-13 6 2v11M8 7h2m-2 4h2m-2 4h2m-1 6v-2"/></symbol>
+ <symbol id="auth-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 14v4a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-4"/></symbol>
+ <symbol id="auth-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="auth-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6v.2" stroke-width="2"/></symbol>
+</svg>
+<div class="account-photo">
+  <picture>
+    <source media="(max-width: 900px)" srcset="@Url.Content("~/images/home/wide.webp")" />
+    <img src="~/images/home/portrait.webp" alt="" fetchpriority="high" />
+  </picture>
+  <a class="brand" asp-controller="Home" asp-action="Index"><span data-ar="مرحال">Mirhal</span><small data-ar="منصة تأجير السيارات">Car rental marketplace</small></a>
+</div>
+<div class="account-sheet">
+  <div class="account-bar">
+    <a class="home-link" asp-action="Index" asp-controller="Home"><svg class="i" aria-hidden="true"><use href="#arrow"/></svg><span data-ar="الرئيسية">Home</span></a>
+    <button class="lang" type="button"><svg class="i globe" aria-hidden="true"><use href="#globe"/></svg><span lang="ar">العربية</span></button>
+  </div>
+  <main id="account" data-view="@ViewData["Form"]" aria-labelledby="account-title">
+    <div class="auth-head">
+      <svg viewBox="0 0 320 100" preserveAspectRatio="xMaxYMax meet" class="landmark" aria-hidden="true">
+   <circle cx="146" cy="50" r="26" fill="#e8ad77"/>
+   <path fill="#e6d3b9" d="M0 87 35 78 59 76 70 63 79 61 83 53 95 51 100 55 103 64 112 64 117 72 150 76 173 66 190 68 198 56 210 60 221 72 252 74 320 77V100H0Z"/>
+   <path fill="#c98c63" d="M159 90 179 77 198 74 206 68 213 47 224 46 234 27 251 25 259 36 264 38 268 50 278 51 290 64 302 63 316 69 320 69V100Z"/>
+   <path fill="#a85d40" d="M202 86 221 70 228 50 237 46 242 30 251 25 245 53 250 53 254 48 258 65 263 70 270 53 274 69 281 64 287 73 294 74 299 67 304 71 320 68V100Z"/>
+   <path fill="#b2744e" d="M0 98 44 90 92 87 101 79 119 77 123 72 132 70 137 56 151 54 155 46 162 46 165 51 174 51 179 64 185 67 188 73 226 87 320 100H0Z"/>
+   <path fill="#88452f" d="M0 100Q80 80 137 87T270 82L320 76V100Z"/>
+   <path fill="#faedd6" d="M127 100C167 91 220 99 177 90Q166 88 193 86Q178 88 185 89C237 99 170 95 157 100Z"/>
+  </svg>
+      <h1 id="account-title" data-ar="@ViewData["ArabicTitle"]">@ViewData["Title"]</h1>
+    </div>
+    @RenderBody()
+  </main>
+</div>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<partial name="_ValidationScriptsPartial" />
+<script src="~/js/mirhal-language.js" asp-append-version="true"></script>
+<script>
+  const passwordButtons = document.querySelectorAll('.reveal')
+  function updatePasswordControl(button) {
+    const field = document.getElementById(button.getAttribute('aria-controls'))
+    const visible = field.type === 'text'
+    const arabic = document.documentElement.lang === 'ar'
+    const action = visible ? (arabic ? 'إخفاء' : 'Hide') : (arabic ? 'إظهار' : 'Show')
+    button.querySelector('use').setAttribute('href',visible ? '#auth-hidden' : '#auth-eye')
+    button.querySelector('span').textContent = action
+    button.setAttribute('aria-label', action + ' ' + field.labels[0].textContent)
+  }
+  passwordButtons.forEach(button => button.addEventListener('click', () => {
+    const field = document.getElementById(button.getAttribute('aria-controls'))
+    field.type = field.type === 'password' ? 'text' : 'password'
+    updatePasswordControl(button)
+  }))
+  setupMirhalLanguage(() => passwordButtons.forEach(updatePasswordControl))
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

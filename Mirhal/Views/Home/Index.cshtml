@@ -1,8 +1,383 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    Layout = null;
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var returnUrl = Context.Request.Query["returnUrl"].FirstOrDefault();
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-ar="مرحال — قارن خيارات تأجير السيارات في الأردن">Mirhal — Compare car rentals in Jordan</title>
+  <meta name="description" content="Explore car types and compare rental options from independent companies across Jordan with Mirhal.">
+  <link rel="icon" href="@Url.Content("~/images/home/mark.svg")">
+  <link rel="preload" href="@Url.Content("~/fonts/home/bodoni-moda.woff2")" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="~/css/home.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/drive.css" asp-append-version="true">
+</head>
+<body id="top">
+<a class="skip" href="#main" data-ar="انتقل إلى المحتوى">Skip to content</a>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+ <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+ <symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16.4 7.6-2.8 6-6 2.8 2.8-6z"/><path d="m16.4 7.6-2.8 6-3.2-3.2z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5.6-8 12-8 12S4 15.6 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+ <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></symbol>
+</svg>
+<header>
+ <div class="bar">
+  <button class="menu" aria-expanded="false" aria-controls="nav">
+    <span class="bars" aria-hidden="true"></span><span data-ar="القائمة">Menu</span>
+  </button>
+  <nav id="nav" aria-label="Main">
+   <a href="#cars" data-ar="فئات السيارات">Car types</a>
+   <a href="#how" data-ar="كيف يعمل مرحال؟">How it works</a>
+   <a href="#why" data-ar="لماذا مرحال؟">Why Mirhal</a>
+   <a href="#faq" data-ar="أسئلة شائعة">FAQs</a>
+   <a class="small-only" href="#companies" data-ar="لشركات التأجير">For rental companies</a>
+  </nav>
+  <a class="brand" href="#top"><span data-ar="مرحال">Mirhal</span><small data-ar="منصة تأجير السيارات">Car rental marketplace</small></a>
+  <div class="account-actions">
+   <button class="lang" type="button"><svg class="i globe" aria-hidden="true"><use href="#globe"/></svg><span lang="ar">العربية</span></button>
+   @if (signedIn)
+   {
+     <form asp-controller="Account" asp-action="Logout" method="post" id="home-logout">
+       <button type="submit" class="signup-nav" data-ar="تسجيل الخروج">Logout</button>
+     </form>
+   }
+   else
+   {
+     <a class="login-nav" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" data-ar="دخول">Log In</a>
+     <a class="signup-nav" asp-controller="Account" asp-action="Register" data-ar="التسجيل">Sign Up</a>
+   }
+  </div>
+ </div>
+</header>
+<main id="main">
+ <section class="hero" aria-labelledby="headline">
+  <div class="drive-film" aria-hidden="true">
+   <img fetchpriority="high" class="drive-poster" alt="" width="1860" height="846"
+        src="~/images/home/drive/gold.webp" asp-append-version="true"
+        data-sunset="@Url.Content("~/images/home/drive/valley.webp")"
+        data-night="@Url.Content("~/images/home/drive/stars.webp")">
+   <canvas hidden></canvas>
+  </div>
+  <div class="drive-copy">
+   <h1 id="headline"><span data-ar="اكتشف">Drive</span> <em data-ar="الأردن">Jordan.</em></h1>
+   <p data-ar="قارن السيارات من شركات تأجير مستقلة في أنحاء الأردن، في مكان واحد.">Compare cars from independent rental companies across Jordan, all in one place.</p>
+   <a class="pill primary" href="#cars"><span data-ar="استكشف السيارات">Explore cars</span><svg class="i arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+  <div class="drive-console">
+   <div class="drive-location">
+    <svg class="i" aria-hidden="true"><use href="#pin"/></svg>
+    <span data-ar="وادي رم، الأردن">Wadi Rum, Jordan</span>
+   </div>
+   <div class="drive-light" hidden>
+    <label for="drive-time" class="light-title" data-ar="غيّر الإضاءة">Shift the light</label>
+    <div class="sun-track">
+     <button type="button" value="0" aria-label="Daylight" data-label="ضوء النهار">
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+     </button>
+     <div class="sun-dial">
+      <input type="range" id="drive-time" min="0" max="100" value="32" aria-label="Time of day" data-label="وقت اليوم">
+     </div>
+     <button type="button" value="100" aria-label="Night" data-label="الليل">
+      <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg>
+     </button>
+    </div>
+   </div>
+   <button type="button" class="drive-pause" hidden aria-label="Pause the drive" data-label="إيقاف الحركة مؤقتًا" aria-pressed="false">
+    <svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="2.4"/><path d="m8 5 11 7-11 7Z"/></svg>
+   </button>
+  </div>
+ </section>
+ <section id="cars" class="cars" aria-labelledby="car-title">
+  <svg class="journey journey-departure" data-road="departure" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="road-blend" x1="0" x2="0" y1="0" y2=".33">
+   <stop stop-color="#f3ecde" stop-opacity="0"/><stop offset="1" stop-color="#f3ecde"/>
+  </linearGradient>
+  <linearGradient id="road-burnish" x1="0" x2="1" y1="0" y2="0">
+   <stop stop-color="#864126"/><stop offset=".53" stop-color="#ac6641"/><stop offset="1" stop-color="#80432e"/>
+  </linearGradient>
+  <linearGradient id="road-wine" x1="0" x2="1" y1="0" y2="0">
+   <stop stop-color="#723e33"/><stop offset="1" stop-color="#382125"/>
+  </linearGradient>
+  <!-- Overhead touring car, nose to the right. -->
+  <linearGradient id="road-paint" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#c9ad8d"/><stop offset=".2" stop-color="#fffdf2"/><stop offset=".64" stop-color="#f6e9d1"/><stop offset="1" stop-color="#b99a79"/>
+  </linearGradient>
+  <linearGradient id="road-glass" x1="0" x2="0" y1="0" y2="1">
+   <stop stop-color="#1b1920"/><stop offset=".35" stop-color="#514750"/><stop offset=".42" stop-color="#31282a"/><stop offset="1" stop-color="#18161a"/>
+  </linearGradient>
+  <g id="road-car">
+   <rect x="-25" y="-9" width="50" height="22" rx="8" fill="#2b141b" opacity=".24"/>
+   <path d="M-19-11h8m21 0h9m-38 22h8m21 0h9" fill="none" stroke="#25191b" stroke-width="3.2" stroke-linecap="round"/>
+   <path d="M-21-10Q-26-9-26-5V5Q-26 10-21 10.5Q-10 12 17 11Q26 10 27 5V-5Q26-10 17-11Q-12-12-21-10Z" fill="url(#road-paint)" stroke="#512d27" stroke-width="1"/>
+   <path d="M-20-6Q-15-10-9-10H5L14-8Q17 0 14 8L5 10H-9Q-15 10-20 6Z" fill="url(#road-glass)"/>
+   <path d="M-13-7Q-16 0-13 7L6 7Q9 0 6-7Z" fill="url(#road-paint)" stroke="#fdf3df" stroke-width=".8"/>
+   <path d="M-8-5H2Q4 0 2 5H-8Z" fill="url(#road-glass)"/>
+   <path d="M-24-8v4m0 8v4" stroke="#9b2619" stroke-width="2"/>
+   <path d="M8-9L6-13M8 9L6 13" stroke="#47302e" stroke-width="2.8" stroke-linecap="round"/>
+   <path d="M18-7l5 1m-5 13 5-1" stroke="#aa8464" fill="none"/>
+   <path d="M23-8l2 4m-2 12 2-4M8-10 7-13M8 10 7 13" stroke="#fffbea" stroke-width="1.8"/>
+  </g>
+ </defs>
+   <path class="journey-edge"/>
+   <path class="journey-bed"/>
+   <path class="journey-ink" pathLength="1"/>
+   <path class="journey-dashes"/>
+   <use class="journey-car" href="#road-car"/>
+  </svg>
+  <div class="wrap runway-head">
+   <h2 id="car-title"><span data-ar="تصفّح حسب">Browse by</span> <em data-ar="الفئة">car type</em></h2>
+   <button class="runway-toggle" type="button" aria-controls="type-runway" hidden>
+    <span class="runway-pause" data-ar="إيقاف الحركة">Pause motion</span>
+    <span class="runway-play" data-ar="تشغيل الحركة">Play motion</span>
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+     <path class="runway-pause" d="M17 15h3v14h-3zm7 0h3v14h-3z"/>
+     <path class="runway-play" d="M18 14.5 30 22l-12 7.5Z"/>
+    </svg>
+   </button>
+  </div>
+  <div class="runway-window" id="type-runway" tabindex="0" role="group" aria-labelledby="car-title" aria-keyshortcuts="ArrowLeft ArrowRight">
+   <div class="runway-line">
+    <ul class="runway-fleet" role="list">
+     <li class="runway-economy">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-economy.webp")" width="760" height="344" alt="">
+      <span class="runway-name"><span data-ar="اقتصادية">Economy</span></span>
+     </li>
+     <li class="runway-sedan">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-sedan.webp")" width="760" height="255" alt="">
+      <span class="runway-name"><span data-ar="سيدان">Sedan</span></span>
+     </li>
+     <li class="runway-suv">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-suv.webp")" width="760" height="322" alt="">
+      <span class="runway-name"><span data-ar="SUV">SUV</span></span>
+     </li>
+     <li class="runway-sports">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-sports.webp")" width="760" height="256" alt="">
+      <span class="runway-name"><span data-ar="رياضية">Sports</span></span>
+     </li>
+     <li class="runway-family">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-family.webp")" width="760" height="321" alt="">
+      <span class="runway-name"><span data-ar="عائلية">Family</span></span>
+     </li>
+     <li class="runway-luxury">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-luxury.webp")" width="760" height="254" alt="">
+      <span class="runway-name"><span data-ar="فاخرة">Luxury</span></span>
+     </li>
+     <li class="runway-electric">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-electric.webp")" width="760" height="283" alt="">
+      <span class="runway-name"><span data-ar="كهربائية">Electric</span></span>
+     </li>
+     <li class="runway-allterrain">
+      <img draggable="false" src="@Url.Content("~/images/home/runway-allterrain.webp")" width="760" height="337" alt="">
+      <span class="runway-name"><span data-ar="دفع رباعي">4×4</span></span>
+     </li>
+    </ul>
+   </div>
+  </div>
+ </section>
+ <section id="how" class="wrap how" aria-labelledby="how-title">
+  <div class="how-head">
+   <div class="how-bar">
+    <h2 id="how-title" data-ar="كيف يعمل مرحال؟">How Mirhal works</h2>
+    <a class="inline" href="#cars"><span data-ar="تصفّح فئات السيارات">Explore car types</span><svg class="i arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+   </div>
+  </div>
+  <ol class="steps" role="list">
+   <li>
+    <div class="step-card">
+     <img loading="lazy" src="@Url.Content("~/images/home/how-browse.webp")" width="1942" height="809" alt="A hatchback, a sedan and an SUV overlooking Amman" data-alt="سيارة صغيرة وسيارة سيدان وسيارة عائلية تطلّ على عمّان">
+     <span class="step-number" aria-hidden="true">01</span>
+     <div class="step-text">
+      <h3 data-ar="استكشف السيارات">Explore your options</h3>
+      <p data-ar="تصفّح سيارات من شركات تأجير مستقلة في الأردن، من السيارات الصغيرة إلى العائلية.">Browse cars from independent rental companies in Jordan, from city hatchbacks to family vehicles.</p>
+     </div>
+    </div>
+   </li>
+   <li>
+    <div class="step-card">
+     <img loading="lazy" src="@Url.Content("~/images/home/how-compare.webp")" width="1942" height="809" alt="A traveler checking rental options on her phone" data-alt="مسافرة تقارن خيارات التأجير على هاتفها">
+     <span class="step-number" aria-hidden="true">02</span>
+     <div class="step-text">
+      <h3 data-ar="قارن واختر">Compare and choose</h3>
+      <p data-ar="قارن تفاصيل السيارات وشروط كل شركة واختر ما يناسب رحلتك.">Check the vehicle details and each company’s rental terms to find a match for your trip.</p>
+     </div>
+    </div>
+   </li>
+   <li>
+    <div class="step-card">
+     <img loading="lazy" src="@Url.Content("~/images/home/how-reserve.webp")" width="1942" height="809" alt="A rental company handing the car key to a customer" data-alt="تسليم مفتاح السيارة للعميل من شركة التأجير">
+     <span class="step-number" aria-hidden="true">03</span>
+     <div class="step-text">
+      <h3 data-ar="تابع الحجز">Make your reservation</h3>
+      <p data-ar="بعد اختيار السيارة، راجع التفاصيل وتابع خطوات الحجز مع شركة التأجير.">Once you’ve chosen a car, review the details and follow the reservation steps for that provider.</p>
+     </div>
+    </div>
+   </li>
+  </ol>
+ </section>
+ <section id="why" class="why" aria-labelledby="why-title">
+  <div class="wrap why-atlas">
+   <div class="why-intro">
+    <h2 id="why-title">
+     <span class="label" data-ar="لماذا مرحال؟">Why Mirhal?</span>
+     <span data-ar="خيارات أكثر.">More choice.</span>
+     <em data-ar="اتصالات أقل.">Fewer calls.</em>
+    </h2>
+    <p>
+     <span data-ar="قارن في مكان واحد بين سيارات المدينة الصغيرة والسيارات العائلية الواسعة من شركات تأجير مستقلة.">Compare city cars, family SUVs and more from independent rental companies, all in one place.</span>
+     <strong data-ar="يراجع مرحال كل شركة قبل انضمامها إلى المنصة.">Mirhal reviews each company before it joins.</strong>
+    </p>
+   </div>
+   <div class="why-trips">
+    <h3 id="why-trips-title" data-ar="استكشف الأردن على طريقتك">Explore Jordan your way</h3>
+    <div class="why-route" role="tablist" aria-labelledby="why-trips-title">
+     <svg class="why-road" viewBox="0 0 340 35" preserveAspectRatio="none" fill="none" aria-hidden="true">
+      <path d="M0 20C35 20 44 -4 84 9S132 32 170 20S227 1 259 14 308 32 340 20" vector-effect="non-scaling-stroke"/>
+     </svg>
+     <span class="why-marker" aria-hidden="true"></span>
+     <button type="button" role="tab" id="why-amman" aria-controls="trip-amman" aria-selected="false" tabindex="-1"><span data-ar="عمّان">Amman</span></button>
+     <button type="button" role="tab" id="why-mujib" aria-controls="trip-mujib" aria-selected="true"><span data-ar="وادي الموجب">Wadi Mujib</span></button>
+     <button type="button" role="tab" id="why-aqaba" aria-controls="trip-aqaba" aria-selected="false" tabindex="-1"><span data-ar="العقبة">Aqaba</span></button>
+    </div>
+   </div>
+   <div class="why-prints">
+    <div role="tabpanel" id="trip-amman" aria-labelledby="why-amman" tabindex="-1" aria-hidden="true" inert>
+     <figure>
+      <img src="@Url.Content("~/images/home/why-amman.webp")" width="1080" height="720" loading="lazy" draggable="false" alt="Blue hatchback on a sunlit street in Amman" data-alt="سيارة صغيرة زرقاء في أحد شوارع عمّان">
+      <figcaption>
+       <span data-ar="سيارة اقتصادية لعمّان">A compact for Amman</span>
+       <p data-ar="اختر سيارة صغيرة يسهل ركنها في شوارع جبل عمّان.">A smaller car is easier to park on Jabal Amman’s narrow streets.</p>
+      </figcaption>
+     </figure>
+    </div>
+    <div role="tabpanel" id="trip-mujib" aria-labelledby="why-mujib" tabindex="0">
+     <figure>
+      <img src="@Url.Content("~/images/home/why-mujib.webp")" width="1350" height="900" loading="lazy" draggable="false" alt="A green SUV on a winding road above Wadi Mujib" data-alt="سيارة رياضية متعددة الاستخدامات على طريق متعرّج يطل على وادي الموجب">
+      <figcaption>
+       <span data-ar="سيارة SUV لوادي الموجب">An SUV for Wadi Mujib</span>
+       <p data-ar="اختر سيارة أوسع لأصدقائك ومعدّات المشي في الوادي.">Take the scenic route with room for friends and hiking gear.</p>
+      </figcaption>
+     </figure>
+    </div>
+    <div role="tabpanel" id="trip-aqaba" aria-labelledby="why-aqaba" tabindex="-1" aria-hidden="true" inert>
+     <figure>
+      <img src="@Url.Content("~/images/home/why-aqaba.webp")" width="1080" height="720" loading="lazy" draggable="false" alt="White sedan on the Red Sea coast in Aqaba" data-alt="سيارة سيدان بيضاء على ساحل البحر الأحمر في العقبة">
+      <figcaption>
+       <span data-ar="سيارة سيدان للعقبة">A sedan for Aqaba</span>
+       <p data-ar="اختر مقاعد مريحة للطريق الطويل وتوقّف على الساحل متى شئت.">Ride south in comfort and stop on the coast whenever you like.</p>
+      </figcaption>
+     </figure>
+    </div>
+    <img class="why-stamp" loading="lazy" width="136" height="136" alt="" src="@Url.Content("~/images/home/why-stamp.svg")">
+    <button class="circle why-next" type="button" aria-label="Next trip idea" data-label="فكرة الرحلة التالية"><svg class="i arrow" aria-hidden="true"><use href="#arrow"/></svg></button>
+    <span class="why-status" role="status" aria-atomic="true"></span>
+   </div>
+  </div>
+ </section>
+ <section id="companies" class="company" aria-labelledby="company-title">
+  <svg class="journey journey-pass" data-road="pass" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+   <path class="journey-sand"/>
+   <path class="journey-paper"/>
+   <path class="journey-edge"/>
+   <path class="journey-bed"/>
+   <path class="journey-ink" pathLength="1"/>
+   <path class="journey-dashes"/>
+  </svg>
+  <div class="fleet-court">
+   <picture aria-hidden="true">
+    <source media="(max-width: 650px)" srcset="@Url.Content("~/images/home/fleet-court-portrait.webp")" width="941" height="1672">
+    <img loading="lazy" decoding="async" src="~/images/home/fleet-court.webp" asp-append-version="true" width="1817" height="866" alt="">
+   </picture>
+   <div class="fleet-copy">
+    <span class="label" data-ar="لشركات تأجير السيارات">For rental companies</span>
+    <h2 id="company-title"><span data-ar="أسطولك">Your fleet.</span> <em data-ar="أمام جمهور أوسع">A wider reach.</em></h2>
+    <p data-ar="اعرض سيارات شركتك على مرحال لتصل إلى عملاء يبحثون عن سيارة للإيجار في الأردن.">Showcase your cars on Mirhal and reach people looking to rent across Jordan.</p>
+    @if (!signedIn)
+    {
+      <a class="pill light" asp-controller="Account" asp-action="Register" asp-route-tab="business">
+       <span data-ar="انضم كشريك">Become a Partner</span>
+       <svg class="i arrow" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    }
+   </div>
+  </div>
+ </section>
+ <section id="faq" class="wrap faq" aria-labelledby="faq-title">
+  <svg class="journey journey-coast" data-road="coast" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="road-twilight">
+     <stop stop-color="#1a233c"/><stop offset=".5" stop-color="#292948"/><stop offset="1" stop-color="#312947"/>
+    </linearGradient>
+    <linearGradient id="road-evening" href="#road-twilight" gradientTransform="translate(1 0) scale(-1 1)"/>
+   </defs>
+   <path class="journey-night"/>
+   <path class="journey-edge"/>
+   <path class="journey-bed"/>
+   <path class="journey-ink" pathLength="1"/>
+   <path class="journey-dashes"/>
+   <use class="journey-car" href="#road-car"/>
+  </svg>
+  <h2 id="faq-title" data-ar="أسئلة شائعة">Frequently asked questions</h2>
+  <div>
+   <details><summary><span data-ar="هل مرحال شركة تأجير سيارات؟">Is Mirhal a car rental company?</span><svg class="i plus" aria-hidden="true"><use href="#plus"/></svg></summary>
+    <p data-ar="مرحال منصة تجمعك بشركات تأجير سيارات مستقلة في الأردن. وتوفّر الشركة التي تختارها السيارة.">Mirhal is a marketplace that connects you with independent car rental companies in Jordan. The company you choose supplies the vehicle.</p></details>
+   <details><summary><span data-ar="هل يمكنني مقارنة سيارات من شركات مختلفة؟">Can I compare cars from different companies?</span><svg class="i plus" aria-hidden="true"><use href="#plus"/></svg></summary>
+    <p data-ar="نعم. يمكنك الاطّلاع على خيارات من عدة شركات في مكان واحد ومقارنة التفاصيل التي تهمّك في رحلتك.">Yes. You can explore options from multiple providers in one place and compare the details that matter for your trip.</p></details>
+   <details><summary><span data-ar="هل السيارات الظاهرة هنا متاحة للإيجار؟">Are the cars pictured here available to rent?</span><svg class="i plus" aria-hidden="true"><use href="#plus"/></svg></summary>
+    <p data-ar="توضّح الصور فئات السيارات فقط. وتعتمد السيارات التي يمكنك حجزها على ما توفّره كل شركة لرحلتك.">The photos illustrate car types. The specific vehicles you can reserve depend on what each rental company offers for your trip.</p></details>
+   <details><summary><span data-ar="ما الذي يجب مراجعته قبل الحجز؟">What should I check before reserving?</span><svg class="i plus" aria-hidden="true"><use href="#plus"/></svg></summary>
+    <p data-ar="راجع تفاصيل السيارة وتأكد من وجود مساحة للركاب والحقائب، واقرأ شروط شركة التأجير واستفسر منها عن أي تفاصيل غير واضحة.">Check the vehicle details, make sure there’s space for your passengers and bags, and review the rental company’s terms. Ask the provider about anything unclear.</p></details>
+   <details><summary><span data-ar="هل يراجع مرحال شركات التأجير؟">Does Mirhal review rental companies?</span><svg class="i plus" aria-hidden="true"><use href="#plus"/></svg></summary>
+    <p data-ar="نعم، يراجع مرحال شركات التأجير المشاركة في المنصة. وكل شركة مسؤولة عن السيارات التي تعرضها.">Yes. Mirhal reviews the rental companies that participate in the marketplace. Each company is responsible for the cars it offers.</p></details>
+   <details id="partner-question"><summary><span data-ar="من يمكنه الانضمام إلى مرحال؟">Who can partner with Mirhal?</span><svg class="i plus" aria-hidden="true"><use href="#plus"/></svg></summary>
+    <p data-ar="يمكن لشركات تأجير السيارات المستقلة في الأردن الانضمام إلى مرحال وعرض سياراتها إلى جانب شركات أخرى، ليطّلع عليها العملاء أثناء مقارنة خياراتهم.">Independent car rental companies in Jordan can join Mirhal to present their vehicles alongside other providers. Customers can discover your fleet while comparing cars for their trip.</p></details>
+  </div>
+ </section>
+</main>
+<footer class="foot">
+ <div class="foot-scene">
+  <div class="foot-panorama">
+   <img src="@Url.Content("~/images/home/footer-dusk.webp")" alt="" width="1942" height="809" loading="lazy" decoding="async">
+   <h2>
+    <span class="foot-line" data-ar="رحلتك القادمة تبدأ مع">Your next journey starts with</span>
+    <span class="foot-mark" data-ar="مرحال">Mirhal</span>
+   </h2>
+  </div>
+ </div>
+ <div class="wrap">
+  <div class="foot-main">
+   <nav aria-label="Footer">
+    <a href="#top" data-ar="الرئيسية">Home</a>
+    <a href="#cars" data-ar="فئات السيارات">Car types</a>
+    <a href="#how" data-ar="كيف يعمل مرحال؟">How it works</a>
+    <a href="#why" data-ar="لماذا مرحال؟">Why Mirhal</a>
+    <a href="#companies" data-ar="لشركات التأجير">For rental companies</a>
+    <a href="#faq" data-ar="الأسئلة الشائعة">FAQs</a>
+   </nav>
+   <div class="foot-actions">
+    @if (signedIn)
+    {
+      <button type="submit" form="home-logout" data-ar="تسجيل الخروج">Logout</button>
+    }
+    else
+    {
+      <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@returnUrl" data-ar="دخول">Log In</a>
+      <a class="foot-signup" asp-controller="Account" asp-action="Register"><span data-ar="التسجيل">Sign Up</span><svg class="i arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+    }
+   </div>
+  </div>
+  <div class="foot-base">
+   <small data-ar="© 2026 مرحال">© 2026 Mirhal</small>
+   <a class="up" href="#top"><span data-ar="العودة للأعلى">Back to top</span><svg class="i arrow" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </div>
+ </div>
+</footer>
+<script src="~/js/mirhal-language.js" asp-append-version="true"></script>
+<script src="~/js/home.js" asp-append-version="true"></script>
+<script src="~/js/drive.js" asp-append-version="true"></script>
+</body>
+</html>
