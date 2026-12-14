@@ -4,8 +4,7 @@
   const film = hero.querySelector('.drive-film')
   const poster = film.querySelector('img')
   const canvas = film.querySelector('canvas')
-  const lightPanel = hero.querySelector('.drive-light')
-  const dial = hero.querySelector('#drive-time')
+  const themeLight = () => document.documentElement.dataset.theme === 'dark' ? 1 : .32
   const toggle = hero.querySelector('.drive-pause')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const clamp = value => Math.max(0,Math.min(1,value))
@@ -252,8 +251,9 @@
     }
     const [valley,stars] = await Promise.all([vista,load(poster.dataset.night),poster.decode()])
     let gpu=renderer(gl,valley,stars)
-    let visible=false, paused=reduced.matches, lost=false
-    let t=paused?4:0, last=0, raf=0, sun=.32, target=sun
+    let reduceMotion=reduced.matches
+    let visible=false, paused=reduceMotion, lost=false
+    let t=paused?4:0, last=0, raf=0, sun=themeLight(), target=sun
     let scroll=0, camera=0, look=0, aim=0, portrait=false, width=0, height=0, scale=0
     let budget=1950000, frameCount=0, slowFrames=0, stalled=0
     let limited=false, manualPlay=false, previousSun=-1
@@ -277,15 +277,12 @@
       request()
     }
     function describe(){
-      const name=target<.2?copy('Daylight','النهار'):target<.46?copy('Golden hour','الساعة الذهبية'):
-        target<.73?copy('Dusk','الغسق'):copy('Night','الليل')
-      dial.setAttribute('aria-valuetext',name)
       toggle.setAttribute('aria-label',paused?copy('Play the drive','تشغيل الحركة'):copy('Pause the drive','إيقاف الحركة مؤقتًا'))
       toggle.setAttribute('aria-pressed',String(paused))
     }
     function pause(value){
       paused=value
-      if(paused && reduced.matches){t=Math.max(t,3);aim=look=0;camera=0}
+      if(paused && reduceMotion){t=Math.max(t,3);aim=look=0;camera=0}
       size()
       last=0
       describe()
@@ -316,12 +313,12 @@
           frameCount=slowFrames=stalled=0
         }
       }
-      const motion=!paused && !reduced.matches
+      const motion=!paused && !reduceMotion
       const blend=1-Math.exp(-dt*9)
       const follow=motion?blend:0
       aim+=(look-aim)*follow
       camera+=((motion?scroll:0)-camera)*follow
-      sun+=(target-sun)*(reduced.matches||limited?1:blend)
+      sun+=(target-sun)*(reduceMotion||limited?1:blend)
       if(Math.abs(target-sun)<.001)sun=target
       const dusk=smooth((sun-.35)/.53)
       if(sun!==previousSun){
@@ -342,22 +339,16 @@
       if(canvas.hidden){
         film.classList.remove('preparing')
         canvas.hidden=false
-        lightPanel.hidden=false
         toggle.hidden=false
       }
       if(!paused || sun!==target)request()
     }
 
-    function setLight(){
-      target=Number(dial.value)/100
-      describe()
+    new MutationObserver(()=>{
+      target=themeLight()
+      if(!visible || document.hidden || reduceMotion) sun=target
       request()
-    }
-    dial.addEventListener('input',setLight)
-    lightPanel.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{
-      dial.value=btn.value
-      setLight()
-    }))
+    }).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})
     toggle.addEventListener('click',()=>{
       manualPlay=paused
       pause(!paused)
@@ -368,7 +359,10 @@
     hero.addEventListener('pointerleave',()=>{look=0})
     const scrolled=()=>{scroll=clamp(window.scrollY/height)}
     window.addEventListener('scroll',scrolled,{passive:true})
-    reduced.addEventListener('change',()=>pause(reduced.matches))
+    reduced.addEventListener('change',event=>{
+      reduceMotion=event.matches
+      pause(reduceMotion)
+    })
     document.addEventListener('visibilitychange',()=>{last=0;request()})
     new MutationObserver(describe).observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
     new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;last=0;request()}).observe(hero)
@@ -391,7 +385,7 @@
   }
   function fallback(){
     film.classList.remove('preparing')
-    canvas.hidden=lightPanel.hidden=toggle.hidden=true
+    canvas.hidden=toggle.hidden=true
     hero.classList.remove('is-night','is-dusk')
     film.style.removeProperty('--twilight')
   }

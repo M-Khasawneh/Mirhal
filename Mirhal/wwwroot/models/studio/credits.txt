@@ -1,0 +1,6 @@
+Car Concept · Eric Chadwick for Darmstadt Graphics Group GmbH, 2024
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Derived from the public domain concept car by Unity Fan.
+Mirhal changes include simplified meshes, compressed geometry and textures, removal of logo textures and variants, studio materials, lights and door motion. No endorsement implied.

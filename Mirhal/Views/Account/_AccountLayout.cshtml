@@ -1,5 +1,6 @@
 @{
     Layout = null;
+    var isLogin = ViewData["Form"] as string == "login";
 }
 <!doctype html>
 <html lang="en" dir="ltr">
@@ -7,9 +8,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title data-ar="@ViewData["ArabicTitle"] | مرحال">@ViewData["Title"] | Mirhal</title>
+  <script src="~/js/mirhal-language.js" asp-append-version="true"></script>
   <link rel="icon" href="~/images/home/mark.svg" />
   <link rel="stylesheet" href="~/css/home.css" asp-append-version="true" />
   <link rel="stylesheet" href="~/css/home-account.css" asp-append-version="true" />
+  <link rel="modulepreload" href="~/lib/studio/scene.module.js" />
+  <script type="module" src="~/js/account-studio.js" asp-append-version="true"></script>
   @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="account-page">
@@ -30,13 +34,25 @@
  <symbol id="auth-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
  <symbol id="auth-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5M12 7.6v.2" stroke-width="2"/></symbol>
 </svg>
-<div class="account-photo">
-  <picture>
-    <source media="(max-width: 900px)" srcset="@Url.Content("~/images/home/wide.webp")" />
-    <img src="~/images/home/portrait.webp" alt="" fetchpriority="high" />
-  </picture>
-  <a class="brand" asp-controller="Home" asp-action="Index"><span data-ar="مرحال">Mirhal</span><small data-ar="منصة تأجير السيارات">Car rental marketplace</small></a>
-</div>
+<aside class="studio" aria-label="Mirhal showroom" data-label="صالة عرض مرحال">
+  <svg class="studio-weave" focusable="false" aria-hidden="true">
+    <defs>
+      <pattern id="shemagh-luxury-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+        <path d="M16 0 L32 16 L16 32 L0 16 Z" fill="none" stroke="#C8102E" stroke-width="0.9"></path>
+        <circle cx="16" cy="16" r="1.5" fill="#C8102E"></circle>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#shemagh-luxury-grid)" />
+  </svg>
+  <div class="studio-horizon" aria-hidden="true"></div>
+  <!-- Car Concept and opening frames derived from Eric Chadwick's model for Darmstadt Graphics Group GmbH, CC BY 4.0. Source and adaptations in /models/studio/credits.txt. -->
+  <div class="studio-frame" aria-hidden="true"></div>
+  <canvas id="showroom" aria-hidden="true" data-vehicle="@Url.Content("~/models/studio/touring.glb")"></canvas>
+  <a class="studio-brand" asp-controller="Home" asp-action="Index">
+    <span data-ar="مرحال">Mirhal</span>
+    <small data-ar="منصة تأجير السيارات">Car rental marketplace</small>
+  </a>
+</aside>
 <div class="account-sheet">
   <div class="account-bar">
     <a class="home-link" asp-action="Index" asp-controller="Home"><svg class="i" aria-hidden="true"><use href="#arrow"/></svg><span data-ar="الرئيسية">Home</span></a>
@@ -44,15 +60,14 @@
   </div>
   <main id="account" data-view="@ViewData["Form"]" aria-labelledby="account-title">
     <div class="auth-head">
-      <svg viewBox="0 0 320 100" preserveAspectRatio="xMaxYMax meet" class="landmark" aria-hidden="true">
-   <circle cx="146" cy="50" r="26" fill="#e8ad77"/>
-   <path fill="#e6d3b9" d="M0 87 35 78 59 76 70 63 79 61 83 53 95 51 100 55 103 64 112 64 117 72 150 76 173 66 190 68 198 56 210 60 221 72 252 74 320 77V100H0Z"/>
-   <path fill="#c98c63" d="M159 90 179 77 198 74 206 68 213 47 224 46 234 27 251 25 259 36 264 38 268 50 278 51 290 64 302 63 316 69 320 69V100Z"/>
-   <path fill="#a85d40" d="M202 86 221 70 228 50 237 46 242 30 251 25 245 53 250 53 254 48 258 65 263 70 270 53 274 69 281 64 287 73 294 74 299 67 304 71 320 68V100Z"/>
-   <path fill="#b2744e" d="M0 98 44 90 92 87 101 79 119 77 123 72 132 70 137 56 151 54 155 46 162 46 165 51 174 51 179 64 185 67 188 73 226 87 320 100H0Z"/>
-   <path fill="#88452f" d="M0 100Q80 80 137 87T270 82L320 76V100Z"/>
-   <path fill="#faedd6" d="M127 100C167 91 220 99 177 90Q166 88 193 86Q178 88 185 89C237 99 170 95 157 100Z"/>
-  </svg>
+      @if (isLogin)
+      {
+        <span class="account-kicker" data-ar="أهلًا بعودتك">Welcome back</span>
+      }
+      else
+      {
+        <span class="account-kicker" data-ar="انضم إلى مرحال">Join Mirhal</span>
+      }
       <h1 id="account-title" data-ar="@ViewData["ArabicTitle"]">@ViewData["Title"]</h1>
     </div>
     @RenderBody()
@@ -60,7 +75,6 @@
 </div>
 <script src="~/lib/jquery/dist/jquery.min.js"></script>
 <partial name="_ValidationScriptsPartial" />
-<script src="~/js/mirhal-language.js" asp-append-version="true"></script>
 <script>
   const passwordButtons = document.querySelectorAll('.reveal')
   function updatePasswordControl(button) {

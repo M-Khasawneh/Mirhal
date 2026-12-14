@@ -5,16 +5,18 @@ const motion = matchMedia('(prefers-reduced-motion: no-preference)')
 
 let arabic = false
 
-// A single logical list, plus one decorative copy covering the loop boundary.
+// Two decorative copies cover wide screens even when the compact list is narrower than the viewport.
 function setupRunway(){
   const view = $('#type-runway')
   const line = $('.runway-line',view)
   const fleet = $('.runway-fleet',line)
   const toggle = $('.runway-toggle')
-  const copy = fleet.cloneNode(true)
-  copy.setAttribute('aria-hidden','true')
-  line.append(copy)
-  const period = 56000
+  const rows = [fleet, fleet.cloneNode(true), fleet.cloneNode(true)]
+  for(const copy of rows.slice(1)){
+    copy.setAttribute('aria-hidden','true')
+    line.append(copy)
+  }
+  const period = 48000
   let glide,drag,rateFrame
   let inView = false,paused = false,keyboard = false,hovered = false
   let highlight = -1
@@ -51,8 +53,8 @@ function setupRunway(){
     view.scrollLeft = 0
     toggle.hidden = !enabled
     if(!enabled) return
-    // Both sets have the same width even when fonts load or the viewport changes.
-    const end = arabic ? 'translateX(50%)' : 'translateX(-50%)'
+    // Travel exactly one list per loop, including after a resize or language change.
+    const end = 'translateX(' + (arabic ? 100 : -100) / rows.length + '%)'
     glide = line.animate([{transform:'translateX(0%)'},{transform:end}],
       {duration:period,iterations:Infinity,easing:'linear'})
     glide.currentTime = time
@@ -62,11 +64,11 @@ function setupRunway(){
   function seek(time){
     glide.currentTime = ((time % period) + period) % period
   }
-  // Highlight both instances so a stationary pointer never flickers at the join.
+  // Highlight every instance so a stationary pointer never flickers at the join.
   function highlightType(item){
     const index = item ? Array.prototype.indexOf.call(item.parentElement.children,item) : -1
     if(index === highlight) return
-    for(const row of [fleet,copy]){
+    for(const row of rows){
       row.children[highlight]?.classList.remove('is-lit')
       row.children[index]?.classList.add('is-lit')
     }
@@ -139,48 +141,188 @@ function setupRunway(){
 const configureRunway = setupRunway()
 
 
-const header = $('header')
-const menu = $('.menu')
+const header = $('.masthead')
+const bar = $('.bar',header)
+const menu = $('.menu',bar)
+const nav = $('#nav',bar)
+const brand = $('.brand',nav)
+const compact = matchMedia('(width < 1024px)')
+
+// A running MVC process can serve the previous compiled header with the new static assets.
+const previousAbout = $('.nav-end > a[href="#why"]',nav)
+if(previousAbout){
+  const explore = $('.nav-start a[href="#cars"]',nav)
+  explore.textContent = 'Explore'
+  explore.dataset.ar = 'استكشف'
+  previousAbout.textContent = 'About Us'
+  previousAbout.dataset.ar = 'من نحن'
+  $('.nav-start',nav).replaceChildren(explore, $('.nav-start a[href="#how"]',nav), previousAbout)
+  all('.nav-end > a[href="#companies"], .nav-end > a[href="#faq"]',nav).forEach(link=>link.remove())
+}
+
 function toggleMenu(open) {
   header.classList.toggle('open',open)
-  menu.setAttribute('aria-expanded', String(open))
-  if(open) $('#nav a').focus({preventScroll:true})
+  menu.setAttribute('aria-expanded',String(open))
+  nav.inert = compact.matches && !open
+  if(open){
+    nav.classList.add('menu-motion')
+    nav.scrollTop = 0
+    $('a',nav).focus({preventScroll:true})
+  }
 }
-matchMedia('(min-width:1060px)').addEventListener('change',()=>toggleMenu(false))
-menu.onclick = () => toggleMenu(!header.classList.contains('open'))
-document.addEventListener('click', e => {
-  if(!e.target.closest('.menu') && (!header.contains(e.target) || e.target.closest('a'))) toggleMenu(false)
+
+// Keep one wordmark and one set of preferences, with tab order matching the visible layout.
+function arrangeNavigation(){
+  const tools = $('.site-tools',bar)
+  nav.classList.remove('menu-motion')
+  toggleMenu(false)
+  if(compact.matches){
+    bar.append(brand,tools)
+  } else {
+    $('.nav-start',nav).after(brand)
+    $('.nav-end',nav).prepend(tools)
+  }
+}
+compact.addEventListener('change',arrangeNavigation)
+menu.addEventListener('click',() => toggleMenu(!header.classList.contains('open')))
+document.addEventListener('click',event => {
+  if(header.classList.contains('open') && (!header.contains(event.target) || event.target.closest('a'))) toggleMenu(false)
 })
-document.addEventListener('focusin',e => {
-  if (!e.target.closest('#nav,.menu')) toggleMenu(false)
+document.addEventListener('focusin',event => {
+  if(header.classList.contains('open') && !event.target.closest('#nav,.menu,.site-tools')) toggleMenu(false)
 })
-document.addEventListener('keydown',e => {
-  if(e.key === 'Escape' && header.classList.contains('open')){
+document.addEventListener('keydown',event => {
+  if(event.key === 'Escape' && header.classList.contains('open')){
     toggleMenu(false)
-    menu.focus()
+    menu.focus({preventScroll:true})
   }
 })
 
+const navHero = $('.hero')
+const sections = all('.nav-start a',nav).map(link => ({link, section: $(link.hash)}))
+let currentLink, previousLift
 
+function syncNavigation(){
+  const hero = navHero.getBoundingClientRect()
+  const height = header.offsetHeight
+  const marker = height + 24
+  const active = sections.find(({section}) => {
+    const box = section.getBoundingClientRect()
+    return box.top <= marker && box.bottom > marker
+  })?.link
+
+  // Arrive before the first section anchor, which leaves room for the sticky header.
+  const remaining = hero.bottom - height
+  const lift = Math.max(0,Math.min(-hero.top,remaining,height + 12))
+  if(lift !== previousLift){
+    header.classList.toggle('lifted',lift > 0)
+    header.style.setProperty('--nav-lift',-lift + 'px')
+    previousLift = lift
+  }
+  header.classList.toggle('scrolled',remaining <= height + 12)
+  if(active !== currentLink){
+    currentLink?.removeAttribute('aria-current')
+    active?.setAttribute('aria-current','location')
+    currentLink = active
+  }
+}
+syncNavigation()
+window.addEventListener('scroll',syncNavigation,{passive:true})
+window.addEventListener('resize',syncNavigation)
+
+const refreshFaq = setupFaq()
 setupMirhalLanguage(useArabic => {
   const changed = arabic !== useArabic
   arabic = useArabic
-  $('#nav').ariaLabel = arabic ? 'التنقل الرئيسي' : 'Main'
+  nav.ariaLabel = arabic ? 'التنقل الرئيسي' : 'Main'
   $('.foot nav').ariaLabel = arabic ? 'تذييل الصفحة' : 'Footer'
   toggleMenu(false)
-  if (changed) configureRunway()
+  if(changed){
+    configureRunway()
+    refreshFaq()
+  }
 })
 
-// Keep the native Enter / Space behavior of each disclosure.
-const questions = all('.faq summary')
-questions.forEach((question,i) => question.addEventListener('keydown',event => {
-  const target = {ArrowUp:i-1,ArrowDown:i+1,Home:0,End:questions.length-1}[event.key]
-  if(target == null || event.altKey || event.ctrlKey || event.metaKey) return
-  event.preventDefault()
-  questions[(target + questions.length) % questions.length].focus()
-}))
+arrangeNavigation()
 
-// CSS handles travel and release. Only the depth of the covered panels is animated.
+// Enhance the existing headings in place so the whole FAQ also works without JavaScript.
+function setupFaq(){
+  const list = $('.faq-list')
+  const questions = all('h3',list).map(heading => {
+    const button = document.createElement('button')
+    const panel = heading.nextElementSibling
+    button.type = 'button'
+    button.className = 'faq-question'
+    button.setAttribute('aria-controls',panel.id)
+    button.setAttribute('aria-expanded','false')
+    button.append(heading.firstElementChild)
+    heading.append(button)
+    panel.inert = true
+    return button
+  })
+  let current = null
+
+  function reveal(panel){
+    $('.faq-reveal',panel)?.remove()
+    const answer = $('p',panel)
+    if(!motion.matches) return
+
+    // Keep the same selectable spans after the blur clears so rounding cannot reflow
+    // a line. The complete localized paragraph remains available to screen readers.
+    const overlay = document.createElement('p')
+    overlay.className = 'faq-reveal'
+    overlay.setAttribute('aria-hidden','true')
+    const parts = arabic ? answer.textContent.split(/(\s+)/) : Array.from(answer.textContent)
+    let delay = 0
+    for(const part of parts){
+      if(!part.trim()){
+        overlay.append(part)
+        if(!arabic) delay += 15
+        continue
+      }
+      const span = document.createElement('span')
+      span.textContent = part
+      span.style.animationDelay = delay + 'ms'
+      overlay.append(span)
+      delay += arabic ? 75 : 15
+    }
+    answer.before(overlay)
+  }
+  function toggle(button,open){
+    const panel = document.getElementById(button.getAttribute('aria-controls'))
+    button.setAttribute('aria-expanded',String(open))
+    panel.inert = !open
+    if(open) reveal(panel)
+    else if(!panel.offsetHeight) $('.faq-reveal',panel)?.remove()
+  }
+  list.addEventListener('click',event => {
+    const button = event.target.closest('.faq-question')
+    if(!button) return
+    if(current) toggle(current,false)
+    current = current === button ? null : button
+    if(current) toggle(current,true)
+  })
+  list.addEventListener('transitionend',event => {
+    if(event.target.matches('.faq-panel[inert]')) $('.faq-reveal',event.target)?.remove()
+  })
+  list.addEventListener('keydown',event => {
+    const index = questions.indexOf(event.target)
+    if(index < 0 || event.altKey || event.ctrlKey || event.metaKey) return
+    const count = questions.length
+    const target = {ArrowUp:index-1,ArrowDown:index+1,Home:0,End:count-1}[event.key]
+    if(target == null) return
+    event.preventDefault()
+    questions[(target+count)%count].focus()
+  })
+  function refresh(){
+    all('.faq-reveal',list).forEach(overlay=>overlay.remove())
+    if(current) reveal(document.getElementById(current.getAttribute('aria-controls')))
+  }
+  motion.addEventListener('change',refresh)
+  return refresh
+}
+
+// Sticky slots handle the vertical travel. Align the covered panels as they recede.
 function setupRentalSteps() {
   const section = $('#how')
   const bar = $('.how-bar',section)
@@ -196,21 +338,27 @@ function setupRentalSteps() {
   })
   let frame = 0
   let visible = false
+  let travel = 0
   function draw(){
     frame = 0
     if(!section.dataset.stack || !motion.matches) return
-    const tops = slots.map(slot => slot.getBoundingClientRect().top)
-    const height = slots[0].offsetHeight
+    const boxes = slots.map(slot => slot.getBoundingClientRect())
     // An incoming card closes exactly one slot of space. Measure the live
     // gaps so fast scrolling, reversing and jumping to an anchor agree.
-    let depth = 0
+    let depth = 0, shift = 0
     for(let i=layers.length-1;i>=0;i--){
-      const progress = Math.max(0,Math.min(1,1 - (tops[i+1] - tops[i]) / height))
+      const progress = Math.max(0,Math.min(1,1 - (boxes[i+1].top - boxes[i].top) / travel))
       depth += progress * progress * (3 - 2 * progress)
-      if(layers[i].depth === depth) continue
-      layers[i].depth = depth
-      layers[i].card.style.transform = depth ? 'scale(' + (1 - .037 * depth) + ')' : ''
-      layers[i].shade.style.opacity = String(.205 * depth)
+      // Use the actual stagger in either writing direction. Tuck the text
+      // under the arriving panel before its edge can cut through a line.
+      const align = Math.min(1,progress * 2.4)
+      shift += (boxes[i+1].left - boxes[i].left) * align * align * (3 - 2 * align)
+      const layer = layers[i]
+      if(layer.depth === depth && layer.shift === shift) continue
+      layer.depth = depth
+      layer.shift = shift
+      layer.card.style.transform = depth ? `translateX(${shift}px) scale(${1 - .037 * depth})` : ''
+      layer.shade.style.opacity = String(.205 * depth)
     }
   }
   function queue(){
@@ -231,6 +379,8 @@ function setupRentalSteps() {
     section.style.setProperty('--bar-height', titleHeight + 'px')
     section.style.setProperty('--card-height', cardHeight + 'px')
     section.dataset.stack = 'full'
+    // The panels already overlap at rest. Only animate the remaining travel.
+    travel = Math.max(1,cardHeight + parseFloat(getComputedStyle(slots[0]).marginBlockStart))
     if(parseFloat(getComputedStyle(slots[0]).top) + cardHeight > innerHeight - 12){
       section.dataset.stack = 'cards'
       if(parseFloat(getComputedStyle(slots[0]).top) + cardHeight > innerHeight - 8){
