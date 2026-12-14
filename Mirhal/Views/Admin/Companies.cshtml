@@ -6,8 +6,8 @@
 
 <div class="companies-container">
     <div class="table-header">
-      <h2>Companies</h2>
-       <p>Manage active and suspended companies.</p>
+      <h2 data-ar="شركات التأجير">Companies</h2>
+       <p data-ar="إدارة الشركات النشطة والموقوفة.">Manage active and suspended companies.</p>
     </div>
     @if (TempData["ErrorMessage"] != null)
     {
@@ -44,34 +44,40 @@
                      M18 13v1
                      M18 17v1"/>
         </svg>
-            <h3>No companies available</h3>
-             <p>Approved companies will appear here.</p>
+            <h3 data-ar="لا توجد شركات">No companies available</h3>
+             <p data-ar="ستظهر الشركات المعتمدة هنا.">Approved companies will appear here.</p>
     </div>
 }
 else
 {
-    
-
+    <div class="filters" hidden>
+        <label class="find">
+            <input type="search" data-company-search placeholder="Search companies" data-placeholder="بحث في الشركات" aria-label="Search companies" data-label="بحث في الشركات" />
+        </label>
+        <button type="button" data-status="all" data-ar="الكل">All</button>
+        <button type="button" data-status="active" data-ar="نشطة">Active</button>
+        <button type="button" data-status="suspended" data-ar="موقوفة">Suspended</button>
+    </div>
     <div class="table-wrapper">
 
         <table class="companies-table">
 
             <thead>
                 <tr>
-                    <th>ID</th>
-                    <th>Company Name</th>
-                    <th>Owner Name</th>
-                    <th>Phone Number</th>
-                    <th>Governorate</th>
-                    <th>Status</th>
-                    <th>Action</th>
+                    <th data-ar="الرقم">ID</th>
+                    <th data-ar="اسم الشركة">Company Name</th>
+                    <th data-ar="اسم المالك">Owner Name</th>
+                    <th data-ar="رقم الهاتف">Phone Number</th>
+                    <th data-ar="المحافظة">Governorate</th>
+                    <th data-ar="الحالة">Status</th>
+                    <th data-ar="الإجراء">Action</th>
                 </tr>
             </thead>
 
             <tbody>
                 @foreach (var company in Model)
                 {
-                    <tr>
+                    <tr data-company-state="@(company.IsSuspended ? "suspended" : "active")">
                         <td>#@company.CompanyId</td>
 
                         <td class="company-name">
@@ -80,20 +86,20 @@ else
 
                         <td>@company.OwnerName</td>
 
-                        <td>@company.CompanyPhone</td>
+                        <td><bdi>@company.CompanyPhone</bdi></td>
 
                         <td>@company.City</td>
 
                         <td>
                             @if (company.IsSuspended)
                               {
-                                    <span class="company-status suspended">
+                                    <span class="company-status suspended" data-ar="موقوفة">
                                          Suspended
                                      </span>
                                }
                               else
                                {
-                                    <span class="company-status active">
+                                    <span class="company-status active" data-ar="نشطة">
                                            Active
                                      </span>
                                 }
@@ -103,7 +109,7 @@ else
                                 {
                                     
                                     <button type="button"
-                                        class="reactivate-btn"
+                                        class="reactivate-btn" data-ar="إعادة التفعيل"
                                         data-company-id="@company.CompanyId"
                                         data-company-name="@company.CompanyName"
                                         onclick="openReactivateModal(this)">
@@ -113,7 +119,7 @@ else
                                 else
                                 {
                                     <button type="button"
-                                        class="suspend-btn"
+                                        class="suspend-btn" data-ar="إيقاف"
                                         data-company-id="@company.CompanyId"
                                         data-company-name="@company.CompanyName"
                                         onclick="openSuspendModal(this)">
@@ -126,6 +132,8 @@ else
             </tbody>
 
         </table>
+        <p class="empty" data-company-empty role="status" data-ar="لا توجد شركات مطابقة." hidden>No matching companies.</p>
+        <partial name="_TablePagination" />
 
     </div>
 }
@@ -302,7 +310,8 @@ else
 
 </dialog>
 
-          @section Scripts {
+@section Scripts {
+    <script src="~/js/admin-tables.js" asp-append-version="true"></script>
     <script src="~/js/companies.js"
             asp-append-version="true"></script>
 }

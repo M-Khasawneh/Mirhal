@@ -1,0 +1,105 @@
+@model bool
+@using Microsoft.EntityFrameworkCore
+@using Mirhal.Models.Entities
+@inject Mirhal.Data.ApplicationDbContext Db
+@{
+    var expanded = Model;
+    var icons = Url.Content("~/images/mirhal-icons.svg");
+    var limit = expanded ? 25 : 4;
+    var search = expanded ? Context.Request.Query["q"].ToString().Trim() : "";
+    var actions = new Dictionary<string, (string English, string Arabic, string Tone, string Icon)>(StringComparer.OrdinalIgnoreCase) {
+        ["ApproveCompany"] = ("Approved", "تم قبول الطلب", "ok", "check"),
+        ["RejectCompany"] = ("Rejected", "تم رفض الطلب", "no", "close"),
+        ["SuspendCompany"] = ("Suspended", "تم إيقاف الحساب", "pause", "admin-pause"),
+        ["ReactivateCompany"] = ("Reactivated", "تمت إعادة التفعيل", "resume", "admin-play")
+    };
+    var types = actions.Keys.ToArray();
+    // Keep the entry if the company no longer exists. Never send audit reasons or identities to the browser.
+    var history = Db.AuditLogs.AsNoTracking()
+        .Where(e => e.EntityName == nameof(Company) && types.Contains(e.Action))
+        .Select(e => new {
+            e.AuditLogId, e.EntityId, e.Action, e.CreatedAt,
+            Name = Db.Companies.Where(c => c.CompanyId.ToString() == e.EntityId)
+                .Select(c => c.CompanyName).FirstOrDefault()
+        });
+    if (search.Length > 0)
+    {
+        history = history.Where(e => (e.Name != null && e.Name.Contains(search)) || e.EntityId == search);
+    }
+    // Only the full log needs a page count. Use the same filter for links and rows.
+    var pageCount = expanded ? (int)Math.Ceiling(await history.CountAsync(Context.RequestAborted) / (double)limit) : 1;
+    var number = expanded && int.TryParse(Context.Request.Query["logPage"], out var requested)
+        ? Math.Clamp(requested, 1, Math.Max(1, pageCount)) : 1;
+    var items = await history.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.AuditLogId)
+        .Skip((number - 1) * limit).Take(limit).ToListAsync(Context.RequestAborted);
+}
+<section class="card-tile panel activity">
+    <header>
+        @if (expanded)
+        {
+            <h2 data-ar="سجل النشاط">Activity log</h2>
+            <form class="find" method="get" asp-controller="Admin" asp-action="Index">
+                <input type="hidden" name="section" value="activity" />
+                <input name="q" type="search" value="@search" placeholder="Company name or ID" data-placeholder="اسم الشركة أو رقمها" aria-label="Search activity" data-label="بحث في سجل النشاط" />
+                <button type="submit" aria-label="Search" data-label="بحث"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#search")" /></svg></button>
+            </form>
+        }
+        else
+        {
+            <h2 data-ar="آخر النشاطات">Recent activity</h2>
+            <a class="more" asp-action="Index" asp-route-section="activity">
+                <span data-ar="عرض السجل">View log</span><svg class="mh-admin-icon forward" aria-hidden="true"><use href="@($"{icons}#arrow")" /></svg>
+            </a>
+        }
+    </header>
+    <div class="list">
+        @foreach (var item in items)
+        {
+            var info = actions[item.Action];
+            var timestamp = DateTime.SpecifyKind(item.CreatedAt, DateTimeKind.Utc);
+            var symbol = info.Icon.StartsWith("admin-") ? $"#{info.Icon}" : $"{icons}#{info.Icon}";
+            <div class="entry event @info.Tone">
+                <span class="symbol"><svg class="mh-admin-icon" aria-hidden="true"><use href="@symbol"/></svg></span>
+                <span class="row-name"><strong><bdi>@(item.Name ?? $"#{item.EntityId}")</bdi></strong><small data-ar="@info.Arabic">@info.English</small></span>
+                <time datetime="@timestamp.ToString("O")" data-relative="@(!expanded ? "true" : "false")">@timestamp.ToString("u")</time>
+            </div>
+        }
+        @if (items.Count == 0)
+        {
+            <p class="empty" data-ar="لا توجد نشاطات مطابقة.">No matching activity.</p>
+        }
+        @if (pageCount > 1)
+        {
+            var firstPage = Math.Clamp(number - 1, 1, Math.Max(1, pageCount - 2));
+            var lastPage = Math.Min(firstPage + 2, pageCount);
+            string? PageUrl(int index) => index < 1 || index > pageCount ? null
+                : Url.Action("Index", "Admin", new { section = "activity", logPage = index, q = search });
+
+            <nav class="paging" aria-label="Activity log pages" data-label="صفحات سجل النشاط">
+                <ul>
+                    <li>
+                        <a class="page-step" role="link" rel="prev" href="@PageUrl(number - 1)"
+                           aria-disabled="@(number == 1 ? "true" : null)" aria-label="Previous page" data-label="الصفحة السابقة">
+                            <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#chevron")" /></svg>
+                            <span data-ar="السابق">Previous</span>
+                        </a>
+                    </li>
+                    @for (var i = firstPage; i <= lastPage; i++)
+                    {
+                        <li>
+                            <a href="@PageUrl(i)" aria-current="@(number == i ? "page" : null)"
+                               aria-label="Page @i" data-label="الصفحة @i">@i</a>
+                        </li>
+                    }
+                    <li>
+                        <a class="page-step" role="link" rel="next" href="@PageUrl(number + 1)"
+                           aria-disabled="@(number == pageCount ? "true" : null)" aria-label="Next page" data-label="الصفحة التالية">
+                            <span data-ar="التالي">Next</span>
+                            <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#chevron")" /></svg>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+    </div>
+</section>

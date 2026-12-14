@@ -1,0 +1,60 @@
+@using Microsoft.EntityFrameworkCore
+@using Mirhal.Models.Entities
+@inject Mirhal.Data.ApplicationDbContext Db
+@{
+    // Audit timestamps are UTC. Bucket decisions into Jordan weeks starting on Monday.
+    var jordan = TimeZoneInfo.FindSystemTimeZoneById("Asia/Amman");
+    var now = DateTime.UtcNow;
+    var today = TimeZoneInfo.ConvertTimeFromUtc(now, jordan).Date;
+    var first = today.AddDays(-(((int)today.DayOfWeek + 6) % 7) - 11 * 7);
+    var since = TimeZoneInfo.ConvertTimeToUtc(first, jordan);
+    var decisions = await Db.AuditLogs.AsNoTracking()
+        .Where(e => e.EntityName == nameof(Company) && e.CreatedAt >= since && e.CreatedAt <= now
+            && (e.Action == "ApproveCompany" || e.Action == "RejectCompany"))
+        .GroupBy(e => new { Day = e.CreatedAt.Date, e.CreatedAt.Hour })
+        .Select(g => new {
+            g.Key.Day, g.Key.Hour,
+            Approved = g.Count(e => e.Action == "ApproveCompany"),
+            Rejected = g.Count(e => e.Action == "RejectCompany")
+        }).ToListAsync(Context.RequestAborted);
+
+    var byWeek = decisions.ToLookup(d =>
+        (TimeZoneInfo.ConvertTimeFromUtc(d.Day.AddHours(d.Hour), jordan).Date - first).Days / 7);
+    var weeks = Enumerable.Range(0,12).Select(i => new {
+        start = first.AddDays(7 * i).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+        approved = byWeek[i].Sum(d => d.Approved),
+        rejected = byWeek[i].Sum(d => d.Rejected)
+    });
+}
+<section class="card-tile analytics" aria-labelledby="decisions">
+    <header>
+        <div>
+            <h2 id="decisions" data-ar="قرارات طلبات الانضمام">Application decisions</h2>
+            <p data-ar="طلبات الشركات المقبولة والمرفوضة أسبوعيًا">Weekly approvals and rejections</p>
+        </div>
+        <div class="chart-tools">
+            <div class="legend">
+                <span><i></i><span data-ar="طلبات مقبولة">Approved</span></span>
+                <span><i></i><span data-ar="طلبات مرفوضة">Rejected</span></span>
+            </div>
+            <label class="range">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@Url.Content("~/images/mirhal-icons.svg")#calendar"/></svg>
+                <select aria-label="Period" data-label="الفترة" id="range">
+                    <option value="4" data-ar="آخر 4 أسابيع">Last 4 weeks</option>
+                    <option value="8" data-ar="آخر 8 أسابيع" selected>Last 8 weeks</option>
+                    <option value="12" data-ar="آخر 12 أسبوعًا">Last 12 weeks</option>
+                </select>
+                <svg class="mh-admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </label>
+        </div>
+    </header>
+    <div class="plot" dir="ltr" data-weeks="@System.Text.Json.JsonSerializer.Serialize(weeks)">
+        <svg tabindex="0" role="img" aria-label="Application decisions" data-label="قرارات طلبات الانضمام"></svg>
+        <div class="chart-tip" aria-live="polite" hidden></div>
+        <p class="empty" data-ar="لا توجد قرارات مسجّلة خلال هذه الفترة.">No decisions recorded for this period.</p>
+    </div>
+    <table class="visually-hidden" aria-labelledby="decisions">
+        <thead><tr><th data-ar="بداية الأسبوع">Week starting</th><th data-ar="مقبولة">Approved</th><th data-ar="مرفوضة">Rejected</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</section>

@@ -1,0 +1,23 @@
+@{
+    var chevron = Url.Content("~/images/mirhal-icons.svg") + "#chevron";
+}
+<nav class="paging" data-table-pager hidden aria-label="Table pages" data-label="صفحات الجدول">
+    <ul>
+        <li>
+            <button type="button" class="page-step" data-step="-1" aria-label="Previous page" data-label="الصفحة السابقة">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@chevron" /></svg>
+                <span data-ar="السابق">Previous</span>
+            </button>
+        </li>
+        @for (var i = 0; i < 3; i++)
+        {
+            <li hidden><button type="button" data-page></button></li>
+        }
+        <li>
+            <button type="button" class="page-step" data-step="1" aria-label="Next page" data-label="الصفحة التالية">
+                <span data-ar="التالي">Next</span>
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@chevron" /></svg>
+            </button>
+        </li>
+    </ul>
+</nav>

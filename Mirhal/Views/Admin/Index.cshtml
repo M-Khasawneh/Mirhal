@@ -1,91 +1,110 @@
 @model Mirhal.ViewModels.AdminDashboardViewModel
-
+@using Microsoft.EntityFrameworkCore
+@using Mirhal.Models.Enums
+@inject Mirhal.Data.ApplicationDbContext Db
 @{
-    ViewData["Title"] = "Overview";
+    var logPage = Context.Request.Query["section"] == "activity";
+    ViewData["Title"] = logPage ? "Activity log" : "Overview";
+    ViewData["ActivityLog"] = logPage;
     ViewData["PendingCompanyCount"] = Model.PendingCompanies;
     var icons = Url.Content("~/images/mirhal-icons.svg");
-    var metrics = new[]
-    {
-        (Value: Model.TotalCompanies, Label: "Total companies", Icon: "building", Tone: "navy"),
-        (Value: Model.PendingCompanies, Label: "Pending applications", Icon: "clock", Tone: "amber"),
-        (Value: Model.ApprovedCompanies, Label: "Approved companies", Icon: "check", Tone: "green"),
-        (Value: Model.RejectedCompanies, Label: "Rejected companies", Icon: "close", Tone: "red"),
-        (Value: Model.SuspendedCompanies, Label: "Suspended companies", Icon: "suspend", Tone: "orange"),
-        (Value: Model.TotalCustomers, Label: "Total customers", Icon: "users", Tone: "blue")
-    };
 }
 
-<div class="mh-admin-overview">
-    <section class="mh-admin-welcome" aria-labelledby="mh-admin-welcome-title">
-        <img class="mh-admin-welcome-image" src="~/images/admin-desert-road.webp" asp-append-version="true"
-             alt="" fetchpriority="high" />
-        <div class="mh-admin-welcome-copy">
-            <h1 id="mh-admin-welcome-title">Welcome to Mirhal</h1>
-            <p>Manage your car rental platform from one workspace.</p>
-        </div>
-    </section>
+@if (logPage)
+{
+    <partial name="_CompanyActivity" model="true" />
+}
+else
+{
+    // Same queue order as CompanyApplications. Only display fields are projected.
+    var queue = await Db.Companies.AsNoTracking()
+        .Where(c => c.Status == CompanyApprovalStatus.Pending)
+        .OrderBy(c => c.CompanyId)
+        .Select(c => new { c.CompanyId, c.CompanyName, c.City })
+        .Take(4).ToListAsync(Context.RequestAborted);
 
-    <section class="mh-admin-queue-card" aria-labelledby="mh-admin-queue-title">
-        <div class="mh-admin-queue-card-heading">
-            <span class="mh-admin-stat-icon stat-amber">
-                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#inbox")"></use></svg>
-            </span>
-            <h2 id="mh-admin-queue-title">Company applications</h2>
-        </div>
-        <strong class="mh-admin-queue-total">@Model.PendingCompanies</strong>
-        <p>Awaiting your review</p>
-        <a class="mh-admin-button mh-admin-button-primary" asp-controller="Admin" asp-action="CompanyApplications">
-            Review applications
-            <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#arrow")"></use></svg>
-        </a>
-    </section>
-</div>
+    var stats = new[]
+    {
+        ("total", "building", "All companies", "إجمالي الشركات", Model.TotalCompanies),
+        ("approved", "shield", "Approved firms", "شركات معتمدة", Model.ApprovedCompanies),
+        ("pending", "inbox", "Pending review", "طلبات معلّقة", Model.PendingCompanies),
+        ("customers", "users", "Customers", "إجمالي العملاء", Model.TotalCustomers)
+    };
 
-<section class="mh-admin-stats" aria-labelledby="mh-admin-stats-title">
-    <div class="mh-admin-stats-header">
-        <h2 id="mh-admin-stats-title">Platform overview</h2>
-        <p>Companies and customer accounts</p>
-    </div>
-    <dl class="mh-admin-stats-grid">
-        @foreach (var metric in metrics)
+    <div class="stats">
+        @foreach (var (key, icon, label, arabic, value) in stats)
         {
-            <div class="mh-admin-stat-card">
-                <span class="mh-admin-stat-icon stat-@metric.Tone">
-                    <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#{metric.Icon}")"></use></svg>
-                </span>
-                <div class="mh-admin-stat-description">
-                    <dt>@metric.Label</dt>
-                    <dd class="mh-admin-stat-value">@metric.Value</dd>
-                </div>
-            </div>
+            <section class="card-tile stat @key">
+                <header>
+                    <h2 data-ar="@arabic">@label</h2>
+                    <span class="stat-icon"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#{icon}")" /></svg></span>
+                </header>
+                <strong class="count" dir="ltr">@value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture)</strong>
+                @switch (key)
+                {
+                    case "total":
+                        <button type="button" class="hint" data-dialog="distribution" data-ar="الطلبات المرفوضة · @Model.RejectedCompanies">Rejected applications · @Model.RejectedCompanies</button>
+                        break;
+                    case "approved":
+                        <a class="hint" asp-action="Companies" asp-route-status="suspended" data-ar="الشركات الموقوفة · @Model.SuspendedCompanies">Suspended companies · @Model.SuspendedCompanies</a>
+                        break;
+                    case "pending":
+                        <a class="hint" asp-action="CompanyApplications"><span data-ar="مراجعة الطلبات">Review applications</span><svg class="mh-admin-icon forward" aria-hidden="true"><use href="@($"{icons}#arrow")" /></svg></a>
+                        break;
+                    default:
+                        <span class="hint" data-ar="حسابات مسجّلة">Registered accounts</span>
+                        break;
+                }
+            </section>
         }
-    </dl>
-</section>
-
-<section class="mh-admin-modules" aria-labelledby="mh-admin-modules-title">
-    <div class="mh-admin-modules-heading">
-        <h2 id="mh-admin-modules-title">Management modules</h2>
     </div>
-    <ul class="mh-admin-module-grid">
-        <li>
-            <a class="mh-admin-module" asp-controller="Admin" asp-action="CompanyApplications">
-                <span class="mh-admin-module-icon">
-                    <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#building")"></use></svg>
-                </span>
-                <div><h3>Rental companies</h3><p>Review requests to join Mirhal.</p></div>
-            </a>
-        </li>
-        <li class="mh-admin-module">
-            <span class="mh-admin-module-icon">
-                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#calendar")"></use></svg>
-            </span>
-            <div><h3>Bookings</h3><p>Planned module</p></div>
-        </li>
-        <li class="mh-admin-module">
-            <span class="mh-admin-module-icon">
-                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#car")"></use></svg>
-            </span>
-            <div><h3>Vehicles</h3><p>Planned module</p></div>
-        </li>
-    </ul>
-</section>
+    <dialog id="distribution" class="admin-dialog" aria-labelledby="distribution-title">
+        <div class="dialog-title">
+            <h2 id="distribution-title" data-ar="توزيع طلبات الشركات">Application breakdown</h2>
+            <button type="button" data-close aria-label="Close" data-label="إغلاق"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#close")"/></svg></button>
+        </div>
+        @foreach (var (name, ar, total, tone) in new[] {
+            ("Approved", "معتمدة", Model.ApprovedCompanies, "ok"),
+            ("Pending", "معلّقة", Model.PendingCompanies, "pause"),
+            ("Rejected", "مرفوضة", Model.RejectedCompanies, "no") })
+        {
+            <label class="breakdown @tone">
+                <span data-ar="@ar">@name</span><bdi>@total / @Model.TotalCompanies</bdi>
+                <progress max="@Math.Max(1,Model.TotalCompanies)" value="@total"></progress>
+            </label>
+        }
+    </dialog>
+
+    <partial name="_DecisionChart" />
+
+    <div class="pair">
+        <section class="card-tile panel">
+            <header>
+                <h2><span data-ar="طلبات بانتظار المراجعة">Awaiting review</span><span class="badge-count">@Model.PendingCompanies</span></h2>
+                <a class="more" asp-action="CompanyApplications"><span data-ar="عرض الكل">View all</span><svg class="mh-admin-icon forward" aria-hidden="true"><use href="@($"{icons}#arrow")" /></svg></a>
+            </header>
+            <div class="list">
+                @foreach (var company in queue)
+                {
+                    <a class="entry company" data-request asp-action="CompanyApplicationDetails" asp-route-id="@company.CompanyId">
+                        <span class="symbol g@(company.CompanyId % 4)"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#car")" /></svg></span>
+                        <span class="row-name"><strong><bdi>@company.CompanyName</bdi></strong><small><bdi>@company.City</bdi><i></i><bdi>#@company.CompanyId</bdi></small></span>
+                        <span class="review"><span data-ar="مراجعة">Review</span><svg class="mh-admin-icon forward" aria-hidden="true"><use href="@($"{icons}#chevron")"/></svg></span>
+                    </a>
+                }
+                @if (queue.Count == 0)
+                {
+                    <p class="empty" data-ar="لا توجد طلبات بانتظار المراجعة.">No applications are waiting for review.</p>
+                }
+            </div>
+        </section>
+        <partial name="_CompanyActivity" model="false" />
+    </div>
+}
+
+@section Scripts {
+    @if (!logPage)
+    {
+        <script src="~/js/admin-chart.js" asp-append-version="true" defer></script>
+    }
+}

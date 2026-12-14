@@ -12,8 +12,8 @@
 }
 
 <header class="mh-application-heading">
-    <h1>Company applications</h1>
-    <p>Review pending requests from rental companies.</p>
+    <h1 data-ar="طلبات الانضمام">Company applications</h1>
+    <p data-ar="مراجعة طلبات انضمام شركات التأجير.">Review pending requests from rental companies.</p>
 </header>
 @if (TempData["ErrorMessage"] != null)
 {
@@ -30,16 +30,16 @@
 <section class="mh-application-surface" aria-labelledby="mh-application-list-title" data-application-queue>
     <div class="mh-application-toolbar">
         <div class="mh-application-toolbar-title">
-            <h2 id="mh-application-list-title">Awaiting review</h2>
-            <span class="mh-application-status">@Model.Count pending</span>
+            <h2 id="mh-application-list-title" data-ar="بانتظار المراجعة">Awaiting review</h2>
+            <span class="mh-application-status" data-ar="@Model.Count معلّقة">@Model.Count pending</span>
         </div>
 
         @if (Model.Count > 0)
         {
             <label class="mh-application-search" hidden>
                 <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#search")"></use></svg>
-                <span class="visually-hidden">Search applications</span>
-                <input type="search" data-application-search placeholder="Search companies or cities" autocomplete="off" />
+                <span class="visually-hidden" data-ar="البحث في الطلبات">Search applications</span>
+                <input type="search" data-application-search data-placeholder="البحث عن شركة أو مدينة" placeholder="Search companies or cities" autocomplete="off" />
             </label>
         }
     </div>
@@ -50,8 +50,8 @@
             <span class="mh-application-icon-tile">
                 <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#inbox")"></use></svg>
             </span>
-            <h3>No pending applications</h3>
-            <p>New company applications will appear here.</p>
+            <h3 data-ar="لا توجد طلبات معلّقة">No pending applications</h3>
+            <p data-ar="ستظهر طلبات الشركات الجديدة هنا.">New company applications will appear here.</p>
         </div>
     }
     else
@@ -60,12 +60,12 @@
             <table class="mh-application-table" role="table" aria-labelledby="mh-application-list-title">
                 <thead role="rowgroup">
                     <tr role="row">
-                        <th scope="col">Company</th>
-                        <th scope="col">Owner</th>
-                        <th scope="col">City</th>
-                        <th scope="col">Company phone</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Action</th>
+                        <th scope="col" data-ar="الشركة">Company</th>
+                        <th scope="col" data-ar="المالك">Owner</th>
+                        <th scope="col" data-ar="المدينة">City</th>
+                        <th scope="col" data-ar="هاتف الشركة">Company phone</th>
+                        <th scope="col" data-ar="الحالة">Status</th>
+                        <th scope="col" data-ar="الإجراء">Action</th>
                     </tr>
                 </thead>
                 <tbody role="rowgroup">
@@ -83,12 +83,12 @@
                             <td role="cell" data-label="Owner">@(string.IsNullOrWhiteSpace(company.OwnerName) ? "Not provided" : company.OwnerName)</td>
                             <td role="cell" data-label="City">@company.City</td>
                             <td role="cell" data-label="Company phone"><bdi>@company.CompanyPhone</bdi></td>
-                            <td role="cell"><span class="mh-application-status">Pending</span></td>
+                            <td role="cell"><span class="mh-application-status" data-ar="معلّق">Pending</span></td>
                             <td role="cell">
                                 <a class="mh-admin-button" asp-controller="Admin" asp-action="CompanyApplicationDetails"
-                                   asp-route-id="@company.CompanyId" aria-label="Review @company.CompanyName">
-                                    Review
-                                    <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#chevron")"></use></svg>
+                                   asp-route-id="@company.CompanyId" aria-label="Review @company.CompanyName" data-label="مراجعة @company.CompanyName">
+                                    <span data-ar="مراجعة">Review</span>
+                                    <svg class="mh-admin-icon forward" aria-hidden="true"><use href="@($"{icons}#chevron")"></use></svg>
                                 </a>
                             </td>
                         </tr>
@@ -97,18 +97,19 @@
             </table>
         </div>
         <div class="mh-application-empty" data-application-no-results hidden>
-            <h3>No matching applications</h3>
-            <p>Try a company name, owner, city, phone number, or application number.</p>
+            <h3 data-ar="لا توجد طلبات مطابقة">No matching applications</h3>
+            <p data-ar="جرّب اسم الشركة أو المالك أو المدينة أو رقم الهاتف أو رقم الطلب.">Try a company name, owner, city, phone number, or application number.</p>
         </div>
         <p class="mh-application-count" data-application-count aria-live="polite">
             Showing @Model.Count of @Model.Count pending @applicationLabel
         </p>
+        <partial name="_TablePagination" />
     }
 </section>
 
 @section Scripts {
     @if (Model.Count > 0)
     {
-        <script src="~/js/company-applications.js" asp-append-version="true"></script>
+        <script src="~/js/admin-tables.js" asp-append-version="true"></script>
     }
 }

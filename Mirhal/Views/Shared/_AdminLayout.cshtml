@@ -1,342 +1,152 @@
+@using Microsoft.EntityFrameworkCore
+@using Mirhal.Models.Enums
+@using System.Security.Claims
+@inject Mirhal.Data.ApplicationDbContext Db
 @{
-    var pageTitle = ViewData["Title"] as string ?? "Dashboard";
-    var action = ViewContext.RouteData.Values["action"] as string;
-    var isAdmin = string.Equals(ViewContext.RouteData.Values["controller"] as string, "Admin", StringComparison.OrdinalIgnoreCase);
-    var isOverview = isAdmin && string.Equals(action, "Index", StringComparison.OrdinalIgnoreCase);
-    var isCompanyApplications = isAdmin && string.Equals(action, "CompanyApplications", StringComparison.OrdinalIgnoreCase);
-    var isCompanies = string.Equals(
-    ViewContext.RouteData.Values["action"]?.ToString(),
-    "Companies",
-    StringComparison.OrdinalIgnoreCase);
-    var applicationNumber = ViewData["ApplicationNumber"] as int?;
-    var isApplicationDetails = isAdmin && applicationNumber.HasValue;
-    var pendingCount = ViewData["PendingCompanyCount"] as int?;
-    var accountName = User.Identity?.Name;
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var section = action switch {
+        "CompanyApplications" or "CompanyApplicationDetails" => "applications",
+        "Companies" => "companies",
+        _ => ViewData["ActivityLog"] is true ? "activity" : "overview"
+    };
+    var pending = ViewData["PendingCompanyCount"] as int?
+        ?? await Db.Companies.CountAsync(c => c.Status == CompanyApprovalStatus.Pending, Context.RequestAborted);
+    var account = User.Identity?.Name ?? "";
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var name = await Db.Users.AsNoTracking().Where(u => u.Id == userId).Select(u => u.FullName)
+        .FirstOrDefaultAsync(Context.RequestAborted);
+    var parts = (string.IsNullOrWhiteSpace(name) ? account.Split('@')[0] : name)
+        .Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var first = parts.FirstOrDefault();
+    var initials = string.Join(" ", parts.Take(2).Select(s => System.Globalization.StringInfo.GetNextTextElement(s))).ToUpperInvariant();
     var icons = Url.Content("~/images/mirhal-icons.svg");
+    var pages = new[] {
+        ("overview", "Overview", "نظرة عامة", "#admin-grid", Url.Action("Index", "Admin")),
+        ("applications", "Applications", "طلبات الانضمام", icons+"#inbox", Url.Action("CompanyApplications", "Admin")),
+        ("companies", "Rental companies", "شركات التأجير", icons+"#companies", Url.Action("Companies", "Admin")),
+        ("activity", "Activity log", "سجل النشاط", "#admin-history", Url.Action("Index", "Admin", new { section = "activity" }))
+    };
+    var current = pages.First(x => x.Item1 == section);
+    var title = action == "CompanyApplicationDetails" ? "Application details" : current.Item2;
+    var arabic = action == "CompanyApplicationDetails" ? "تفاصيل الطلب" : current.Item3;
 }
-
-<!DOCTYPE html>
-
+<!doctype html>
 <html lang="en" dir="ltr">
-
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172b45" />
-
-    <title>@pageTitle | Mirhal</title>
-
-    <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <link rel="stylesheet"
-          href="~/css/admin-layout.css"
-          asp-append-version="true" />
-
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title data-ar="@arabic | مرحال">@title | Mirhal</title>
+    <script src="~/js/mirhal-language.js" asp-append-version="true"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     @await RenderSectionAsync("Styles", required: false)
-
-    <noscript>
-        <style>
-            .mh-admin-sidebar-toggle,
-            .mh-admin-sidebar-dismiss {
-                display: none !important;
-            }
-
-            @@media (max-width: 991.98px) {
-                #mh-admin-sidebar {
-                    position: static;
-                    visibility: visible;
-                    transform: none;
-                    width: auto;
-                }
-            }
-        </style>
-    </noscript>
-
+    <link rel="stylesheet" href="~/css/admin-layout.css" asp-append-version="true" />
+    <noscript><style>.tools > button, #drawer, .close-menu, [data-dialog], .chart-tools { display:none } .shell .rail{position:static;width:100%;transform:none;visibility:visible}.rail .road{display:none}.shell .workspace{margin:0}</style></noscript>
 </head>
-
 <body class="mh-admin">
-
-    <a class="mh-admin-skip visually-hidden-focusable"
-       href="#mh-admin-main">
-        Skip to content
-    </a>
-
-    <div class="mh-admin-shell">
-
-        <!-- Sidebar -->
-
-        <aside class="mh-admin-sidebar offcanvas-lg offcanvas-start"
-               id="mh-admin-sidebar"
-               tabindex="-1"
-               aria-labelledby="mh-admin-brand">
-
-            <div class="mh-admin-sidebar-inner">
-
-                <!-- Brand -->
-
-                <div class="mh-admin-sidebar-header">
-
-                    <a class="mh-admin-brand"
-                       asp-area=""
-                       asp-controller="Admin"
-                       asp-action="Index">
-
-                        <span class="mh-admin-brand-mark">
-
-                            <svg class="mh-admin-icon"
-                                 viewBox="0 0 24 24"
-                                 aria-hidden="true">
-
-                                <path d="M3 19 8.5 5l3.5 8 3.5-8L21 19M8.5 19h7" />
-
-                            </svg>
-
-                        </span>
-
-                        <span class="mh-admin-brand-text">
-                            <strong id="mh-admin-brand">Mirhal</strong>
-                            <span>Admin workspace</span>
-                        </span>
-
-                    </a>
-
-                    <button class="mh-admin-sidebar-dismiss mh-admin-icon-button d-lg-none"
-                            type="button"
-                            data-bs-dismiss="offcanvas"
-                            data-bs-target="#mh-admin-sidebar"
-                            aria-label="Close sidebar">
-
-                        <svg class="mh-admin-icon"
-                             viewBox="0 0 24 24"
-                             aria-hidden="true">
-
-                            <path d="m6 6 12 12M6 18 18 6" />
-
-                        </svg>
-
-                    </button>
-
-                </div>
-
-                <!-- Navigation -->
-
-                <nav class="mh-admin-nav"
-                     aria-label="Admin navigation">
-
-                    <p class="mh-admin-nav-label">
-                        MANAGEMENT
-                    </p>
-
-                    <a class="mh-admin-nav-item"
-                       aria-current="@(isOverview ? "page" : null)"
-                       asp-area=""
-                       asp-controller="Admin"
-                       asp-action="Index">
-
-                        <svg class="mh-admin-icon"
-                             viewBox="0 0 24 24"
-                             aria-hidden="true">
-
-                            <rect x="3" y="3" width="7" height="7" rx="1" />
-                            <rect x="14" y="3" width="7" height="7" rx="1" />
-                            <rect x="3" y="14" width="7" height="7" rx="1" />
-                            <rect x="14" y="14" width="7" height="7" rx="1" />
-
-                        </svg>
-
-                        <span>Overview</span>
-
-                    </a>
-
-                    <a class="mh-admin-nav-item" asp-area="" asp-controller="Admin" asp-action="CompanyApplications"
-                       aria-current="@(isCompanyApplications ? "page" : isApplicationDetails ? "location" : null)">
-                        <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#inbox")"></use></svg>
-                        <span>Company applications</span>
-                        @if (pendingCount is int count && count > 0)
-                        {
-                            <span class="mh-admin-nav-count" aria-label="@count pending">@count</span>
-                        }
-                    </a>
-
-                    <a class="mh-admin-nav-item"
-                            asp-area=""
-                            asp-controller="Admin"
-                            asp-action="Companies"
-                            aria-current="@(isCompanies ? "page" : null)">
-
-                             <svg class="mh-admin-icon" aria-hidden="true">
-                              <use href="@($"{icons}#companies")"></use>
-                             </svg>
-
-                             <span>Companies</span>
-                    </a>
-             </nav>
-
-            </div>
-
-        </aside>
-
-        <!-- Main Workspace -->
-
-        <div class="mh-admin-workspace">
-
-            <!-- Topbar -->
-
-            <header class="mh-admin-topbar">
-
-                <div class="mh-admin-topbar-inner">
-
-                    <!-- Mobile Sidebar Toggle -->
-
-                    <button class="mh-admin-sidebar-toggle mh-admin-icon-button d-lg-none"
-                            type="button"
-                            data-bs-toggle="offcanvas"
-                            data-bs-target="#mh-admin-sidebar"
-                            aria-controls="mh-admin-sidebar"
-                            aria-expanded="false"
-                            aria-label="Open sidebar">
-
-                        <svg class="mh-admin-icon"
-                             viewBox="0 0 24 24"
-                             aria-hidden="true">
-
-                            <path d="M4 5h16M4 12h16M4 19h16" />
-
-                        </svg>
-
-                    </button>
-
-                    <!-- Breadcrumb -->
-
-                    <nav class="mh-admin-breadcrumb" aria-label="Breadcrumb">
-                        <ol>
-                            <li data-breadcrumb-parent>
-                                <a asp-area="" asp-controller="Admin" asp-action="Index">Workspace</a>
-                            </li>
-                            <li data-breadcrumb-parent aria-hidden="true">
-                                <svg class="mh-admin-icon mh-admin-breadcrumb-separator"><use href="@($"{icons}#chevron")"></use></svg>
-                            </li>
-                            @if (isApplicationDetails)
-                            {
-                                <li>
-                                    <a asp-area="" asp-controller="Admin" asp-action="CompanyApplications">Company applications</a>
-                                </li>
-                                <li aria-hidden="true">
-                                    <svg class="mh-admin-icon mh-admin-breadcrumb-separator"><use href="@($"{icons}#chevron")"></use></svg>
-                                </li>
-                            }
-                            <li class="mh-admin-breadcrumb-current" aria-current="page">
-                                @(isApplicationDetails ? $"#{applicationNumber}" : pageTitle)
-                            </li>
-                        </ol>
-                    </nav>
-
-                    <!-- Admin Account -->
-
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <details class="mh-admin-account"
-                                 data-admin-account>
-
-                            <summary class="mh-admin-account-toggle" aria-label="Admin account">
-
-                                <span class="mh-admin-avatar">
-
-                                    <svg class="mh-admin-icon"
-                                         viewBox="0 0 24 24"
-                                         aria-hidden="true">
-
-                                        <circle cx="12" cy="8" r="3.25" />
-
-                                        <path d="M5.5 20v-1.5a6.5 6.5 0 0 1 13 0V20" />
-
-                                    </svg>
-
-                                </span>
-
-                                <span class="mh-admin-account-label">
-                                    Admin Account
-                                </span>
-
-                                <svg class="mh-admin-icon mh-admin-account-chevron"
-                                     viewBox="0 0 24 24"
-                                     aria-hidden="true">
-
-                                    <path d="m6 9 6 6 6-6" />
-
-                                </svg>
-
-                            </summary>
-
-                            <div class="mh-admin-account-panel">
-
-                                @if (!string.IsNullOrWhiteSpace(accountName))
-                                {
-                                    <div class="mh-admin-account-identity">
-                                        <bdi>@accountName</bdi>
-                                    </div>
-                                }
-
-                                <!-- Sign Out -->
-
-                                <form asp-area=""
-                                      asp-controller="Account"
-                                      asp-action="Logout"
-                                      asp-antiforgery="true"
-                                      method="post">
-
-                                    <button class="mh-admin-signout"
-                                            type="submit">
-
-                                        <svg class="mh-admin-icon"
-                                             viewBox="0 0 24 24"
-                                             aria-hidden="true">
-
-                                            <path d="M12 4H7v16h5M10 12h11m-4-4 4 4-4 4" />
-
-                                        </svg>
-
-                                        Sign out
-
-                                    </button>
-
-                                </form>
-
-                            </div>
-
-                        </details>
-                    }
-
-                </div>
-
-            </header>
-
-            <!-- Page Content -->
-
-            <main class="mh-admin-main"
-                  id="mh-admin-main"
-                  tabindex="-1">
-
-                @RenderBody()
-
-            </main>
-
+<a href="#mh-admin-main" class="visually-hidden-focusable skip" data-ar="انتقل للمحتوى">Skip to content</a>
+<svg aria-hidden="true" style="display:none">
+    <symbol id="admin-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="admin-history" viewBox="0 0 24 24"><path d="M3 4v5h5M3.5 8.5a9 9 0 1 1 0 7M12 7v5l3 2"/></symbol>
+    <symbol id="admin-pause" viewBox="0 0 24 24"><rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="admin-play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></symbol>
+    <symbol id="admin-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+</svg>
+<div class="shell">
+    <aside id="mh-admin-sidebar" class="rail" aria-label="Administration" data-label="إدارة المنصّة">
+        <div class="brand">
+            <a asp-controller="Admin" asp-action="Index" aria-label="Mirhal" data-label="مرحال">
+                <span class="word">Mirhal<span>.</span></span><b class="monogram">M</b>
+                <span class="subbrand" data-ar="إدارة المنصّة">ADMIN WORKSPACE</span>
+            </a>
+            <button class="mobile close-menu" aria-label="Close menu" data-label="إغلاق القائمة">
+                <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#close")"/></svg>
+            </button>
         </div>
-
+        <nav aria-label="Main menu" data-label="القائمة الرئيسية">
+            <small data-ar="القائمة الرئيسية">WORKSPACE</small>
+            @foreach (var (key, en, ar, icon, url) in pages)
+            {
+                <a href="@url" aria-label="@en" data-label="@ar" aria-current="@(section == key ? "page" : null)">
+                    <svg class="mh-admin-icon" aria-hidden="true"><use href="@icon"/></svg>
+                    <span data-ar="@ar">@en</span>
+                    @if (key == "applications" && pending > 0) { <b>@pending</b> }
+                </a>
+            }
+        </nav>
+        <div class="road" aria-hidden="true"></div>
+    </aside>
+    <button class="scrim" aria-hidden="true" tabindex="-1" hidden></button>
+    <div class="workspace">
+        <header class="topbar">
+            <button id="drawer" type="button" aria-controls="mh-admin-sidebar" aria-expanded="true" aria-label="Toggle menu" data-label="تبديل القائمة">
+                <svg class="mh-admin-icon desktop forward" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg>
+                <svg class="mh-admin-icon mobile" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+            <em></em>
+            @if (section == "overview")
+            {
+                <h1><span data-ar="@(first == null ? "أهلًا بعودتك" : "أهلًا بعودتك، ")">@(first == null ? "Welcome back" : "Welcome back, ")</span><bdi>@first</bdi></h1>
+            }
+            else
+            {
+                <span class="page-name" data-ar="@arabic">@title</span>
+            }
+            <div class="tools">
+                <button type="button" data-dialog="quick" aria-label="Search" data-label="بحث"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#search")"/></svg></button>
+                <button type="button" data-dialog="notifications" class="@(pending > 0 ? "notify" : null)" aria-label="Notifications" data-label="الإشعارات">
+                    <svg class="mh-admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21q2 2 4 0"/></svg>
+                </button>
+                <button class="lang" type="button">
+                    <svg class="mh-admin-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 8 6 6M4 14c4-2 7-5 8-10M2 5h12M7 2h1m4 19 5-11 5 11m-8-4h6"/></svg><span>العربية</span>
+                </button>
+                <em></em>
+                <details class="profile">
+                    <summary aria-label="Admin account" data-label="حساب الإدارة"><span class="avatar">@initials</span><svg class="mh-admin-icon" aria-hidden="true"><use href="#admin-down"/></svg></summary>
+                    <div class="account-panel">
+                        <strong data-ar="حساب الإدارة">Admin account</strong><bdi>@account</bdi>
+                        <form asp-area="" asp-controller="Account" asp-action="Logout" method="post" asp-antiforgery="true">
+                            <button type="submit" data-ar="تسجيل الخروج">Sign out</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </header>
+        <main id="mh-admin-main" tabindex="-1" class="@(action=="Index" ? "dashboard" : "management")">
+            @RenderBody()
+        </main>
     </div>
-
-    <!-- Scripts -->
-
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="~/js/admin-layout.js"
-            asp-append-version="true"></script>
-
-    @await RenderSectionAsync("Scripts", required: false)
-
+</div>
+<dialog id="notifications" class="admin-dialog" aria-labelledby="notifications-title">
+    <div class="dialog-title">
+        <h2 id="notifications-title" data-ar="الإشعارات">Notifications</h2>
+        <button type="button" data-close data-label="إغلاق" aria-label="Close"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#close")"/></svg></button>
+    </div>
+    <p data-ar="طلبات الانضمام بانتظار المراجعة · @pending">Applications awaiting review · @pending</p>
+    <a class="primary" asp-controller="Admin" asp-action="CompanyApplications" data-ar="عرض الطلبات">View applications</a>
+</dialog>
+<dialog id="quick" class="admin-dialog" aria-labelledby="quick-title">
+    <div class="dialog-title">
+        <h2 id="quick-title" data-ar="البحث في لوحة الإدارة">Search dashboard</h2>
+        <button type="button" data-close data-label="إغلاق" aria-label="Close"><svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#close")"/></svg></button>
+    </div>
+    <form asp-controller="Admin" asp-action="CompanyApplications" method="get">
+        <label class="find">
+            <svg class="mh-admin-icon" aria-hidden="true"><use href="@($"{icons}#search")"/></svg>
+            <input type="search" name="q" placeholder="Section or company application" data-placeholder="قسم أو طلب شركة" data-label="بحث" aria-label="Search" autocomplete="off" autofocus />
+        </label>
+        <div class="quick-links">
+            @foreach (var (_, en, ar, icon, url) in pages)
+            {
+                <a href="@url" data-keywords="@en @ar"><svg class="mh-admin-icon" aria-hidden="true"><use href="@icon"/></svg><span data-ar="@ar">@en</span></a>
+            }
+        </div>
+        <div class="quick-matches"></div>
+        <button type="submit" data-ar="ابحث في كل الطلبات">Search all applications</button>
+    </form>
+</dialog>
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+<script src="~/js/admin-layout.js" asp-append-version="true"></script>
 </body>
-
 </html>
